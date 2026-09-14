@@ -1,0 +1,108 @@
+<div class="page-container flow-container">
+  <div class="page-header">
+    <div>
+      <h1>Devolução de Livros</h1>
+      @if (aluno(); as a) {
+        <p>{{ a.nome }} &bull; Matrícula {{ a.matricula }}</p>
+      }
+    </div>
+    <div class="page-header-actions">
+      <button mat-button [routerLink]="['/perfil-aluno', alunoId()]">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!resultado()) {
+    @if (itens().length === 0 && !loading()) {
+      <div class="empty-state">
+        <mat-icon>info</mat-icon>
+        <p>Não há livros emprestados para este aluno.</p>
+      </div>
+    }
+
+    @for (item of itens(); track item.distribuicaoId) {
+      <div class="item-card">
+        <div class="item-header">
+          <mat-checkbox [checked]="item.selecionado" (change)="alternarSelecao(item)"></mat-checkbox>
+          <span class="item-titulo">{{ item.titulo }}</span>
+        </div>
+
+        @if (item.selecionado) {
+          <div class="item-detalhes">
+            <mat-form-field appearance="outline">
+              <mat-label>Estado físico</mat-label>
+              <mat-select
+                [ngModel]="item.estadoFisicoDevolucao"
+                (ngModelChange)="definirEstado(item, $event)"
+              >
+                @for (estado of estados; track estado) {
+                  <mat-option [value]="estado">{{ estado }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-checkbox
+              [ngModel]="item.perdido"
+              (ngModelChange)="alternarPerdido(item, $event)"
+            >
+              Perdido
+            </mat-checkbox>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Observações (opcional)</mat-label>
+              <input
+                matInput
+                [ngModel]="item.observacoes"
+                (ngModelChange)="definirObservacoes(item, $event)"
+              />
+            </mat-form-field>
+          </div>
+        }
+      </div>
+    }
+
+    @if (itens().length > 0) {
+      <div class="step-actions">
+        <button mat-flat-button color="primary" [disabled]="!algumSelecionado() || saving()" (click)="confirmar()">
+          <mat-icon>check</mat-icon>
+          Confirmar Devolução
+        </button>
+      </div>
+    }
+  }
+
+  @if (resultado(); as r) {
+    <h2>Resultado da devolução</h2>
+
+    @if (r.sucesso.length) {
+      <div class="status-chip status-chip--success">{{ r.sucesso.length }} devolução(ões) registrada(s)</div>
+      <ul class="resultado-lista">
+        @for (item of r.sucesso; track item.distribuicaoId) {
+          <li>Distribuição #{{ item.distribuicaoId }} — devolução #{{ item.devolucaoId }} registrada</li>
+        }
+      </ul>
+    }
+
+    @if (r.falhas.length) {
+      <div class="status-chip status-chip--warning">{{ r.falhas.length }} falha(s)</div>
+      <ul class="resultado-lista">
+        @for (item of r.falhas; track item.distribuicaoId) {
+          <li>Distribuição #{{ item.distribuicaoId }} — {{ item.motivo }}</li>
+        }
+      </ul>
+    }
+
+    <div class="step-actions">
+      <button mat-flat-button color="primary" (click)="concluir()">
+        <mat-icon>check</mat-icon>
+        Voltar ao perfil do aluno
+      </button>
+    </div>
+  }
+</div>

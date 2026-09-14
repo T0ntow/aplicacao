@@ -12,5 +12,9 @@ export const ALUNOS_ROUTES: Routes = [
   {
     path: ':id/editar',
     loadComponent: () => import('./aluno-form/aluno-form.component').then((m) => m.AlunoFormComponent)
+  },
+  {
+    path: 'importar',
+    loadComponent: () => import('./importacao/importacao.component').then((m) => m.AlunosImportacaoComponent)
   }
 ];

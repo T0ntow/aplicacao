@@ -3,7 +3,12 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiListResponse } from '../models/api-response.model';
-import { Devolucao, DevolucaoPayload } from '../models/devolucao.model';
+import {
+  Devolucao,
+  DevolucaoLoteItemPayload,
+  DevolucaoLoteResultado,
+  DevolucaoPayload
+} from '../models/devolucao.model';
 
 export interface DevolucaoFiltro {
   turmaId?: number;
@@ -37,5 +42,9 @@ export class DevolucaoService {
 
   registrar(payload: DevolucaoPayload): Observable<Devolucao> {
     return this.http.post<Devolucao>(this.baseUrl, payload);
+  }
+
+  devolverLote(itens: DevolucaoLoteItemPayload[]): Observable<DevolucaoLoteResultado> {
+    return this.http.post<DevolucaoLoteResultado>(`${this.baseUrl}/lote`, { itens });
   }
 }

@@ -45,6 +45,18 @@ export const routes: Routes = [
       {
         path: 'atividades',
         loadChildren: () => import('./features/atividades/atividades.routes').then((m) => m.ATIVIDADES_ROUTES)
+      },
+      {
+        path: 'cursos',
+        loadChildren: () => import('./features/cursos/cursos.routes').then((m) => m.CURSOS_ROUTES)
+      },
+      {
+        path: 'anos-series',
+        loadChildren: () => import('./features/anos-series/anos-series.routes').then((m) => m.ANOS_SERIES_ROUTES)
+      },
+      {
+        path: 'perfil-aluno',
+        loadChildren: () => import('./features/perfil-aluno/perfil-aluno.routes').then((m) => m.PERFIL_ALUNO_ROUTES)
       }
     ]
   },

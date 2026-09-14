@@ -8,6 +8,7 @@ import { Livro, LivroPayload } from '../models/livro.model';
 export interface LivroFiltro {
   disciplina?: string;
   titulo?: string;
+  anoSerieId?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +24,9 @@ export class LivroService {
     }
     if (filtro.titulo) {
       params = params.set('titulo', filtro.titulo);
+    }
+    if (filtro.anoSerieId) {
+      params = params.set('anoSerieId', filtro.anoSerieId);
     }
     return this.http.get<ApiListResponse<Livro>>(this.baseUrl, { params });
   }

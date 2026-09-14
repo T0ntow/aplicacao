@@ -7,12 +7,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { debounceTime, finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { Turma } from '../../../core/models';
+import { Curso, Turma } from '../../../core/models';
+import { CursoService } from '../../../core/services/curso.service';
 import { TurmaService } from '../../../core/services/turma.service';
 import { DialogService } from '../../../shared/services/dialog.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -30,6 +32,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
     MatInputModule,
     MatPaginatorModule,
     MatProgressBarModule,
+    MatSelectModule,
     MatTableModule,
     MatTooltipModule
   ],
@@ -39,21 +42,23 @@ import { NotificationService } from '../../../shared/services/notification.servi
 export class TurmasListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly turmaService = inject(TurmaService);
+  private readonly cursoService = inject(CursoService);
   private readonly dialogService = inject(DialogService);
   private readonly notification = inject(NotificationService);
   private readonly authService = inject(AuthService);
 
   readonly loading = signal(false);
   readonly turmas = signal<Turma[]>([]);
+  readonly cursos = signal<Curso[]>([]);
   readonly total = signal(0);
-  readonly displayedColumns = ['nome', 'curso', 'anoLetivo', 'qtdAlunos', 'acoes'];
+  readonly displayedColumns = ['nome', 'curso', 'anoSerie', 'anoLetivo', 'qtdAlunos', 'acoes'];
   readonly alunosPorTurma = signal<Record<number, number>>({});
 
   readonly pageIndex = signal(0);
   readonly pageSize = signal(10);
 
   readonly filtroForm = this.fb.nonNullable.group({
-    curso: '',
+    cursoId: null as number | null,
     anoLetivo: null as number | null
   });
 
@@ -65,6 +70,7 @@ export class TurmasListComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cursoService.listar().subscribe((response) => this.cursos.set(response.data));
     this.carregar();
     this.filtroForm.valueChanges.pipe(debounceTime(350)).subscribe(() => {
       this.pageIndex.set(0);
@@ -74,9 +80,9 @@ export class TurmasListComponent implements OnInit {
 
   carregar(): void {
     this.loading.set(true);
-    const { curso, anoLetivo } = this.filtroForm.getRawValue();
+    const { cursoId, anoLetivo } = this.filtroForm.getRawValue();
     this.turmaService
-      .listar({ curso: curso || undefined, anoLetivo: anoLetivo || undefined })
+      .listar({ cursoId: cursoId || undefined, anoLetivo: anoLetivo || undefined })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {

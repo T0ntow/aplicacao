@@ -1,0 +1,34 @@
+<div class="page-container">
+  <mat-card>
+    <div class="page-header">
+      <h2>{{ isEditMode() ? 'Editar curso' : 'Novo curso' }}</h2>
+      <button mat-button routerLink="/cursos">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome do curso</mat-label>
+          <input matInput formControlName="nome" required />
+          @if (form.controls.nome.hasError('required') && form.controls.nome.touched) {
+            <mat-error>O nome é obrigatório.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" routerLink="/cursos">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          {{ isEditMode() ? 'Salvar alterações' : 'Cadastrar' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

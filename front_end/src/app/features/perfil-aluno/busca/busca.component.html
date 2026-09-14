@@ -1,0 +1,45 @@
+<div class="page-container busca-container">
+  <div class="page-header">
+    <div>
+      <h1>Atendimento ao Aluno</h1>
+      <p>Busque pelo nome ou matrícula para abrir o perfil e registrar empréstimos/devoluções.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline" class="busca-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="termo" placeholder="Digite o nome ou a matrícula do aluno..." autofocus />
+    </mat-form-field>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="resultados-list">
+    @for (aluno of resultados(); track aluno.id) {
+      <button type="button" class="resultado-item" (click)="abrirPerfil(aluno)">
+        @if (fotoUrl(aluno); as foto) {
+          <img class="resultado-avatar" [src]="foto" alt="" />
+        } @else {
+          <div class="resultado-avatar">
+            <mat-icon>person</mat-icon>
+          </div>
+        }
+        <div class="resultado-info">
+          <div class="resultado-nome">{{ aluno.nome }}</div>
+          <div class="resultado-meta">Matrícula {{ aluno.matricula }} &bull; {{ aluno.turma?.nome ?? 'Sem turma' }}</div>
+        </div>
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    }
+
+    @if (buscou() && !loading() && resultados().length === 0) {
+      <div class="empty-state">
+        <mat-icon>search_off</mat-icon>
+        <p>Nenhum aluno encontrado para essa busca.</p>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,169 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Importação de Alunos</h1>
+      <p>Envie uma planilha (.xlsx/.xls) com Nome, Matrícula, Turma, Curso e Ano/Série.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-button routerLink="/alunos">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+    </div>
+  </div>
+
+  @if (loadingPreview() || confirmando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!resultadoFinal()) {
+    <div class="upload-area">
+      <mat-icon>upload_file</mat-icon>
+      <p>{{ nomeArquivo() ?? 'Nenhum arquivo selecionado' }}</p>
+      <button mat-flat-button color="primary" type="button" (click)="arquivoInput.click()">
+        <mat-icon>attach_file</mat-icon>
+        Selecionar planilha
+      </button>
+      <input #arquivoInput type="file" accept=".xlsx,.xls" hidden (change)="onSelecionarArquivo($event)" />
+    </div>
+
+    @if (resumo(); as r) {
+      <div class="resumo-cards">
+        <div class="resumo-card">
+          <div class="valor">{{ r.total }}</div>
+          <div class="rotulo">Total</div>
+        </div>
+        <div class="resumo-card">
+          <div class="valor">{{ r.validas }}</div>
+          <div class="rotulo">Válidas</div>
+        </div>
+        <div class="resumo-card">
+          <div class="valor">{{ r.comErro }}</div>
+          <div class="rotulo">Com erro</div>
+        </div>
+        <div class="resumo-card">
+          <div class="valor">{{ r.novos }}</div>
+          <div class="rotulo">Novos</div>
+        </div>
+        <div class="resumo-card">
+          <div class="valor">{{ r.atualizacoes }}</div>
+          <div class="rotulo">Atualizações</div>
+        </div>
+      </div>
+
+      <div class="table-scroll-container">
+        <table mat-table [dataSource]="linhas()" class="full-width data-table">
+          <ng-container matColumnDef="sel">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let linha">
+              <input
+                type="checkbox"
+                [checked]="linha.selecionada"
+                [disabled]="!linha.valida"
+                (change)="alternarSelecao(linha)"
+              />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="linha">
+            <th mat-header-cell *matHeaderCellDef>Linha</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.numeroLinha }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="nome">
+            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.nome ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="matricula">
+            <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.matricula ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="turma">
+            <th mat-header-cell *matHeaderCellDef>Turma</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.turma ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="curso">
+            <th mat-header-cell *matHeaderCellDef>Curso</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.curso ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="anoSerie">
+            <th mat-header-cell *matHeaderCellDef>Ano/Série</th>
+            <td mat-cell *matCellDef="let linha">{{ linha.anoSerie ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acao">
+            <th mat-header-cell *matHeaderCellDef>Ação</th>
+            <td mat-cell *matCellDef="let linha">
+              <span class="status-chip" [class]="linha.acao === 'criar' ? 'status-chip--info' : 'status-chip--neutral'">
+                {{ linha.acao === 'criar' ? 'Criar' : 'Atualizar' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="erros">
+            <th mat-header-cell *matHeaderCellDef>Erros</th>
+            <td mat-cell *matCellDef="let linha">
+              @if (linha.erros.length > 0) {
+                <ul class="erros-lista" [matTooltip]="linha.erros.join('; ')">
+                  @for (erro of linha.erros; track erro) {
+                    <li>{{ erro }}</li>
+                  }
+                </ul>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            [class.linha-invalida]="!row.valida"
+          ></tr>
+        </table>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="reiniciar()">Cancelar</button>
+        <button mat-flat-button color="primary" type="button" [disabled]="confirmando()" (click)="confirmar()">
+          <mat-icon>check</mat-icon>
+          Confirmar Importação
+        </button>
+      </div>
+    }
+  }
+
+  @if (resultadoFinal(); as res) {
+    <h2>Resultado da importação</h2>
+    <div class="resumo-cards">
+      <div class="resumo-card">
+        <div class="valor">{{ res.criados.length }}</div>
+        <div class="rotulo">Criados</div>
+      </div>
+      <div class="resumo-card">
+        <div class="valor">{{ res.atualizados.length }}</div>
+        <div class="rotulo">Atualizados</div>
+      </div>
+      <div class="resumo-card">
+        <div class="valor">{{ res.falhas.length }}</div>
+        <div class="rotulo">Falhas</div>
+      </div>
+    </div>
+
+    @if (res.falhas.length > 0) {
+      <ul class="erros-lista">
+        @for (falha of res.falhas; track falha.linha) {
+          <li>Linha {{ falha.linha }}: {{ falha.motivo }}</li>
+        }
+      </ul>
+    }
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="reiniciar()">Nova importação</button>
+      <button mat-flat-button color="primary" routerLink="/alunos">Ir para lista de alunos</button>
+    </div>
+  }
+</div>

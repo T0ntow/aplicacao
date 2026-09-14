@@ -51,7 +51,16 @@ export class LivrosListComponent implements OnInit {
 
   readonly loading = signal(false);
   readonly livros = signal<Livro[]>([]);
-  readonly displayedColumns = ['titulo', 'autor', 'disciplina', 'editora', 'quantidadeTotal', 'disponiveis', 'acoes'];
+  readonly displayedColumns = [
+    'titulo',
+    'autor',
+    'disciplina',
+    'editora',
+    'anoSerie',
+    'quantidadeTotal',
+    'disponiveis',
+    'acoes'
+  ];
 
   readonly filtroForm = this.fb.nonNullable.group({
     titulo: '',

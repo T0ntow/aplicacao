@@ -1,0 +1,108 @@
+<div class="page-container flow-container">
+  <div class="page-header">
+    <div>
+      <h1>Empréstimo de Livros</h1>
+      @if (aluno(); as a) {
+        <p>{{ a.nome }} &bull; Matrícula {{ a.matricula }}</p>
+      }
+    </div>
+    <div class="page-header-actions">
+      <button mat-button [routerLink]="['/perfil-aluno', alunoId()]">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (etapa() === 'checklist') {
+    <h2>1. Selecione os livros a entregar</h2>
+
+    @if (pendentes().length === 0) {
+      <div class="empty-state">
+        <mat-icon>info</mat-icon>
+        <p>Não há livros pendentes para este aluno.</p>
+      </div>
+    }
+
+    @for (item of pendentes(); track item.livro.id) {
+      <div class="livro-checkbox-item">
+        <mat-checkbox [checked]="estaSelecionado(item.livro.id)" (change)="alternarSelecao(item.livro.id)">
+          <span class="livro-titulo">{{ item.livro.titulo }}</span>
+        </mat-checkbox>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="data-field">
+      <mat-label>Data prevista de devolução</mat-label>
+      <input matInput [matDatepicker]="picker" [formControl]="dataPrevistaControl" required />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <div class="step-actions">
+      <span></span>
+      <button mat-flat-button color="primary" [disabled]="!algumSelecionado()" (click)="avancarParaAssinatura()">
+        Avançar para assinatura
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+  }
+
+  @if (etapa() === 'assinatura') {
+    <h2>2. Assinatura do aluno</h2>
+    <p>Peça para o aluno assinar na tela abaixo para confirmar o recebimento dos livros.</p>
+
+    <div class="signature-wrapper">
+      <canvas #signatureCanvas class="signature-canvas"></canvas>
+    </div>
+
+    <div class="step-actions">
+      <button mat-stroked-button type="button" (click)="voltarParaChecklist()">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+      <button mat-button type="button" (click)="limparAssinatura()">
+        <mat-icon>backspace</mat-icon>
+        Limpar
+      </button>
+      <button mat-flat-button color="primary" [disabled]="saving()" (click)="confirmar()">
+        <mat-icon>check</mat-icon>
+        Confirmar Empréstimo
+      </button>
+    </div>
+  }
+
+  @if (etapa() === 'resultado' && resultado(); as r) {
+    <h2>Resultado do empréstimo</h2>
+
+    @if (r.sucesso?.length) {
+      <div class="status-chip status-chip--success">{{ r.sucesso?.length }} livro(s) entregue(s) com sucesso</div>
+      <ul class="resultado-lista">
+        @for (item of r.sucesso; track item.livroId) {
+          <li>Livro #{{ item.livroId }} — exemplar alocado (#{{ item.exemplarId }})</li>
+        }
+      </ul>
+    }
+
+    @if (r.falhas?.length) {
+      <div class="status-chip status-chip--warning">{{ r.falhas?.length }} livro(s) não entregue(s)</div>
+      <ul class="resultado-lista">
+        @for (item of r.falhas; track item.livroId) {
+          <li>Livro #{{ item.livroId }} — {{ item.motivo }}</li>
+        }
+      </ul>
+    }
+
+    <div class="step-actions">
+      <span></span>
+      <button mat-flat-button color="primary" (click)="concluir()">
+        <mat-icon>check</mat-icon>
+        Voltar ao perfil do aluno
+      </button>
+    </div>
+  }
+</div>

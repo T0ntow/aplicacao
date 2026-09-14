@@ -7,7 +7,8 @@ import { ApiListResponse } from '../models/api-response.model';
 import { Turma, TurmaPayload } from '../models/turma.model';
 
 export interface TurmaFiltro {
-  curso?: string;
+  cursoId?: number;
+  anoSerieId?: number;
   anoLetivo?: number;
 }
 
@@ -19,8 +20,11 @@ export class TurmaService {
 
   listar(filtro: TurmaFiltro = {}): Observable<ApiListResponse<Turma>> {
     let params = new HttpParams();
-    if (filtro.curso) {
-      params = params.set('curso', filtro.curso);
+    if (filtro.cursoId) {
+      params = params.set('cursoId', filtro.cursoId);
+    }
+    if (filtro.anoSerieId) {
+      params = params.set('anoSerieId', filtro.anoSerieId);
     }
     if (filtro.anoLetivo) {
       params = params.set('anoLetivo', filtro.anoLetivo);

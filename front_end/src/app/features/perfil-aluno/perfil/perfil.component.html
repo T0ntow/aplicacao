@@ -1,0 +1,87 @@
+<div class="page-container perfil-container">
+  <div class="page-header">
+    <div>
+      <h1>Perfil do Aluno</h1>
+      <p>Confira os dados e os livros previstos antes de registrar um empréstimo ou devolução.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-button routerLink="/perfil-aluno">
+        <mat-icon>arrow_back</mat-icon>
+        Nova busca
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (aluno(); as a) {
+    <div class="perfil-card">
+      <div class="foto-wrapper">
+        @if (fotoUrl(); as foto) {
+          <img class="foto" [src]="foto" alt="Foto de {{ a.nome }}" />
+        } @else {
+          <div class="foto">
+            <mat-icon>person</mat-icon>
+          </div>
+        }
+        <button
+          mat-mini-fab
+          color="primary"
+          class="foto-upload-btn"
+          type="button"
+          (click)="fotoInput.click()"
+          [disabled]="enviandoFoto()"
+          matTooltip="Tirar/enviar foto"
+        >
+          <mat-icon>photo_camera</mat-icon>
+        </button>
+        <input
+          #fotoInput
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          (change)="onSelecionarFoto($event)"
+        />
+      </div>
+
+      <div class="dados">
+        <p class="nome">{{ a.nome }}</p>
+        <p class="meta-line">Matrícula: {{ a.matricula }}</p>
+        <p class="meta-line">Turma: {{ a.turma?.nome ?? '—' }}</p>
+        <p class="meta-line">Curso: {{ a.turma?.curso?.nome ?? '—' }}</p>
+        <p class="meta-line">Ano/Série: {{ a.turma?.anoSerie?.nome ?? '—' }}</p>
+      </div>
+    </div>
+
+    <div class="acoes-principais">
+      <button mat-flat-button color="primary" [disabled]="!temPendente()" (click)="irParaEmprestimo()">
+        <mat-icon>menu_book</mat-icon>
+        Emprestar
+      </button>
+      <button mat-flat-button color="accent" [disabled]="!temEmprestado()" (click)="irParaDevolucao()">
+        <mat-icon>assignment_return</mat-icon>
+        Devolver
+      </button>
+    </div>
+
+    <h2 class="checklist-title">Livros previstos para o ano/série</h2>
+
+    @if (livrosPrevistos().length === 0) {
+      <div class="empty-state">
+        <mat-icon>menu_book</mat-icon>
+        <p>Nenhum livro vinculado ao ano/série deste aluno.</p>
+      </div>
+    }
+
+    @for (item of livrosPrevistos(); track item.livro.id) {
+      <div class="livro-item">
+        <mat-icon class="livro-icon">menu_book</mat-icon>
+        <span class="livro-titulo">{{ item.livro.titulo }}</span>
+        <span class="status-chip" [class]="statusClasse(item.status)">{{ statusLabel(item.status) }}</span>
+      </div>
+    }
+  }
+</div>

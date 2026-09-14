@@ -24,11 +24,43 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Curso</mat-label>
-          <input matInput formControlName="curso" required />
-          @if (form.controls.curso.hasError('required') && form.controls.curso.touched) {
-            <mat-error>O curso é obrigatório.</mat-error>
+          <mat-select formControlName="cursoId" required>
+            @for (curso of cursos(); track curso.id) {
+              <mat-option [value]="curso.id">{{ curso.nome }}</mat-option>
+            }
+            <mat-option [value]="OPCAO_NOVO">+ Outro (digitar novo)</mat-option>
+          </mat-select>
+          @if (form.controls.cursoId.hasError('required') && form.controls.cursoId.touched) {
+            <mat-error>Selecione o curso.</mat-error>
           }
         </mat-form-field>
+
+        @if (form.controls.cursoId.value === OPCAO_NOVO) {
+          <mat-form-field appearance="outline">
+            <mat-label>Nome do novo curso</mat-label>
+            <input matInput formControlName="cursoNovo" required />
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ano/Série</mat-label>
+          <mat-select formControlName="anoSerieId" required>
+            @for (anoSerie of anosSeries(); track anoSerie.id) {
+              <mat-option [value]="anoSerie.id">{{ anoSerie.nome }}</mat-option>
+            }
+            <mat-option [value]="OPCAO_NOVO">+ Outro (digitar novo)</mat-option>
+          </mat-select>
+          @if (form.controls.anoSerieId.hasError('required') && form.controls.anoSerieId.touched) {
+            <mat-error>Selecione o ano/série.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (form.controls.anoSerieId.value === OPCAO_NOVO) {
+          <mat-form-field appearance="outline">
+            <mat-label>Nome do novo ano/série</mat-label>
+            <input matInput formControlName="anoSerieNovo" placeholder='Ex: "1º Ano"' required />
+          </mat-form-field>
+        }
 
         <mat-form-field appearance="outline">
           <mat-label>Ano letivo</mat-label>

@@ -49,12 +49,16 @@ export class LayoutComponent {
 
   readonly navItems: NavItem[] = [
     { label: 'Dashboard', icon: 'dashboard', path: '/dashboard' },
+    { label: 'Atendimento', icon: 'contact_page', path: '/perfil-aluno' },
     { label: 'Livros', icon: 'menu_book', path: '/livros' },
     { label: 'Turmas', icon: 'groups', path: '/turmas' },
     { label: 'Alunos', icon: 'school', path: '/alunos' },
     { label: 'Distribuições', icon: 'assignment_turned_in', path: '/distribuicoes' },
     { label: 'Devoluções', icon: 'assignment_return', path: '/devolucoes' },
     { label: 'Relatórios', icon: 'summarize', path: '/relatorios' },
+    { label: 'Cursos', icon: 'account_balance', path: '/cursos', adminOnly: true },
+    { label: 'Anos/Séries', icon: 'sort', path: '/anos-series', adminOnly: true },
+    { label: 'Importar Alunos', icon: 'upload_file', path: '/alunos/importar', adminOnly: true },
     { label: 'Novo usuário', icon: 'person_add', path: '/auth/usuarios/novo', adminOnly: true }
   ];
 

@@ -1,0 +1,40 @@
+<div class="page-container">
+  <mat-card>
+    <div class="page-header">
+      <h2>{{ isEditMode() ? 'Editar ano/série' : 'Novo ano/série' }}</h2>
+      <button mat-button routerLink="/anos-series">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" placeholder='Ex: "1º Ano"' required />
+          @if (form.controls.nome.hasError('required') && form.controls.nome.touched) {
+            <mat-error>O nome é obrigatório.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ordem</mat-label>
+          <input matInput type="number" formControlName="ordem" required />
+          <mat-hint>Define a ordem de exibição nas listagens (ex: 1º Ano = 1, 2º Ano = 2...).</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" routerLink="/anos-series">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          {{ isEditMode() ? 'Salvar alterações' : 'Cadastrar' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

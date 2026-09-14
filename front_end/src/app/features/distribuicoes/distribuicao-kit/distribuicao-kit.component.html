@@ -32,7 +32,7 @@
             <mat-icon matPrefix>groups</mat-icon>
             <mat-select formControlName="turmaId" required>
               @for (turma of turmas(); track turma.id) {
-                <mat-option [value]="turma.id">{{ turma.nome }} ({{ turma.curso }})</mat-option>
+                <mat-option [value]="turma.id">{{ turma.nome }} ({{ turma.curso.nome }})</mat-option>
               }
             </mat-select>
             @if (form.controls.turmaId.hasError('required') && form.controls.turmaId.touched) {
@@ -145,7 +145,7 @@
           </div>
           <div>
             <div class="summary-nome">{{ turma.nome }}</div>
-            <div class="summary-meta">{{ turma.curso }} &bull; {{ turma.anoLetivo }}</div>
+            <div class="summary-meta">{{ turma.curso.nome }} &bull; {{ turma.anoLetivo }}</div>
           </div>
         </div>
       } @else {

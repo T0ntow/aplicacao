@@ -20,3 +20,30 @@ export interface DevolucaoPayload {
   observacoes?: string;
   perdido?: boolean;
 }
+
+export interface DevolucaoLoteItemPayload {
+  distribuicaoId: number;
+  estadoFisicoDevolucao: EstadoFisico;
+  perdido?: boolean;
+  observacoes?: string;
+}
+
+export interface DevolucaoLotePayload {
+  itens: DevolucaoLoteItemPayload[];
+}
+
+export interface DevolucaoLoteItemResultadoSucesso {
+  distribuicaoId: number;
+  devolucaoId: number;
+}
+
+export interface DevolucaoLoteItemResultadoFalha {
+  distribuicaoId: number;
+  motivo: string;
+}
+
+export interface DevolucaoLoteResultado {
+  totalProcessado: number;
+  sucesso: DevolucaoLoteItemResultadoSucesso[];
+  falhas: DevolucaoLoteItemResultadoFalha[];
+}

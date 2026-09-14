@@ -44,6 +44,17 @@
           <input matInput type="number" formControlName="quantidadeTotal" required />
           <mat-hint>Quantidade de exemplares planejada para este título.</mat-hint>
         </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ano/Série (opcional)</mat-label>
+          <mat-select formControlName="anoSerieId">
+            <mat-option [value]="null">Sem ano/série vinculado</mat-option>
+            @for (anoSerie of anosSeries(); track anoSerie.id) {
+              <mat-option [value]="anoSerie.id">{{ anoSerie.nome }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Livros vinculados a um ano/série aparecem na lista de "livros previstos" dos alunos.</mat-hint>
+        </mat-form-field>
       </div>
 
       <div class="form-actions">

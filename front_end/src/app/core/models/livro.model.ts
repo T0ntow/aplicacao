@@ -1,3 +1,5 @@
+import { AnoSerie } from './ano-serie.model';
+
 export interface Livro {
   id: number;
   titulo: string;
@@ -6,6 +8,8 @@ export interface Livro {
   editora: string;
   anoEdicao: number;
   quantidadeTotal: number;
+  anoSerieId?: number | null;
+  anoSerie?: AnoSerie | null;
   contagemExemplares?: {
     disponivel?: number;
     distribuido?: number;
@@ -14,4 +18,4 @@ export interface Livro {
   };
 }
 
-export type LivroPayload = Omit<Livro, 'id' | 'contagemExemplares'>;
+export type LivroPayload = Omit<Livro, 'id' | 'contagemExemplares' | 'anoSerie'>;

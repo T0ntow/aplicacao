@@ -91,6 +91,17 @@
         <td mat-cell *matCellDef="let livro" class="col-editora">{{ livro.editora }} &bull; {{ livro.anoEdicao }}</td>
       </ng-container>
 
+      <ng-container matColumnDef="anoSerie">
+        <th mat-header-cell *matHeaderCellDef>Ano/Série</th>
+        <td mat-cell *matCellDef="let livro">
+          @if (livro.anoSerie) {
+            <span class="status-chip status-chip--info">{{ livro.anoSerie.nome }}</span>
+          } @else {
+            <span class="status-chip status-chip--neutral">Sem ano/série</span>
+          }
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="quantidadeTotal">
         <th mat-header-cell *matHeaderCellDef class="col-total">Total</th>
         <td mat-cell *matCellDef="let livro" class="col-total">{{ livro.quantidadeTotal }}</td>

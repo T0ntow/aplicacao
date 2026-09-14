@@ -34,7 +34,7 @@
           <mat-label>Turma</mat-label>
           <mat-select formControlName="turmaId" required>
             @for (turma of turmas(); track turma.id) {
-              <mat-option [value]="turma.id">{{ turma.nome }} ({{ turma.curso }})</mat-option>
+              <mat-option [value]="turma.id">{{ turma.nome }} ({{ turma.curso.nome }})</mat-option>
             }
           </mat-select>
           @if (form.controls.turmaId.hasError('required') && form.controls.turmaId.touched) {

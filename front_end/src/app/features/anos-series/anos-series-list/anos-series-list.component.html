@@ -1,0 +1,58 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Anos/Séries</h1>
+      <p>Cadastro de anos/séries usados na composição de turmas e vinculação de livros.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-flat-button color="primary" routerLink="/anos-series/novo">
+        <mat-icon>add</mat-icon>
+        Novo Ano/Série
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="table-scroll-container">
+    <table mat-table [dataSource]="anosSeries()" class="full-width data-table">
+      <ng-container matColumnDef="ordem">
+        <th mat-header-cell *matHeaderCellDef>Ordem</th>
+        <td mat-cell *matCellDef="let anoSerie">
+          <span class="status-chip status-chip--neutral">{{ anoSerie.ordem }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef>Nome</th>
+        <td mat-cell *matCellDef="let anoSerie" class="cell-strong">{{ anoSerie.nome }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let anoSerie">
+          <button mat-icon-button [routerLink]="['/anos-series', anoSerie.id, 'editar']" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          @if (isAdmin()) {
+            <button mat-icon-button color="warn" (click)="excluir(anoSerie)" matTooltip="Excluir">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (!loading() && anosSeries().length === 0) {
+      <div class="empty-state">
+        <mat-icon>sort</mat-icon>
+        <p>Nenhum ano/série cadastrado.</p>
+      </div>
+    }
+  </div>
+</div>
