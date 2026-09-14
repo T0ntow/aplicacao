@@ -83,5 +83,47 @@
         <span class="status-chip" [class]="statusClasse(item.status)">{{ statusLabel(item.status) }}</span>
       </div>
     }
+
+    <h2 class="checklist-title">Histórico de empréstimos e assinaturas</h2>
+    <p class="historico-hint">
+      Use esta lista para conferir, a qualquer momento, a assinatura registrada em um empréstimo passado.
+    </p>
+
+    @if (emprestimos().length === 0) {
+      <div class="empty-state">
+        <mat-icon>history</mat-icon>
+        <p>Nenhum empréstimo registrado para este aluno ainda.</p>
+      </div>
+    }
+
+    @for (emp of emprestimos(); track emp.id) {
+      <div class="emprestimo-card">
+        <button type="button" class="emprestimo-header" (click)="alternarAssinatura(emp.id)">
+          <div>
+            <span class="emprestimo-data">
+              Empréstimo #{{ emp.id }} — {{ emp.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </span>
+            <span class="emprestimo-itens">
+              {{ emp.itens.length }} livro(s):
+              @for (i of emp.itens; track i.id) {
+                {{ i.exemplar?.livro?.titulo ?? 'Exemplar #' + i.exemplarId }}@if (!$last) {, }
+              }
+            </span>
+          </div>
+          <mat-icon>{{ emprestimoExpandidoId() === emp.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+
+        @if (emprestimoExpandidoId() === emp.id) {
+          <div class="emprestimo-assinatura">
+            @if (assinaturaUrlDe(emp); as urlAssinatura) {
+              <p class="comprovante-label">Assinatura do aluno no momento do empréstimo:</p>
+              <img [src]="urlAssinatura" alt="Assinatura registrada" class="assinatura-imagem" />
+            } @else {
+              <p class="comprovante-label">Nenhuma assinatura registrada para este empréstimo.</p>
+            }
+          </div>
+        }
+      </div>
+    }
   }
 </div>

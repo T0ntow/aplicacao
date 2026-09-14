@@ -15,6 +15,7 @@ import { Aluno, Emprestimo, LivroPrevisto } from '../../../core/models';
 import { AlunoService } from '../../../core/services/aluno.service';
 import { EmprestimoService } from '../../../core/services/emprestimo.service';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { uploadUrl } from '../../../shared/utils/upload-url.util';
 
 type Etapa = 'checklist' | 'assinatura' | 'resultado';
 
@@ -60,6 +61,7 @@ export class EmprestimoFlowComponent implements OnInit {
   readonly dataPrevistaControl = this.fb.nonNullable.control<Date | null>(this.dataPadrao(), Validators.required);
 
   readonly algumSelecionado = computed(() => this.selecionados().size > 0);
+  readonly assinaturaUrl = computed(() => uploadUrl(this.resultado()?.assinatura?.url ?? null));
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');

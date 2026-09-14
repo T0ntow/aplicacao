@@ -79,6 +79,13 @@
   @if (etapa() === 'resultado' && resultado(); as r) {
     <h2>Resultado do empréstimo</h2>
 
+    @if (assinaturaUrl(); as urlAssinatura) {
+      <div class="comprovante-assinatura">
+        <p class="comprovante-label">Assinatura registrada (empréstimo #{{ r.id }}):</p>
+        <img [src]="urlAssinatura" alt="Assinatura do aluno" class="assinatura-imagem" />
+      </div>
+    }
+
     @if (r.sucesso?.length) {
       <div class="status-chip status-chip--success">{{ r.sucesso?.length }} livro(s) entregue(s) com sucesso</div>
       <ul class="resultado-lista">

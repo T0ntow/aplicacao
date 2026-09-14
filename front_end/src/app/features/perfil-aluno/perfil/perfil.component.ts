@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -5,20 +6,22 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { finalize } from 'rxjs';
-import { Aluno, LivroPrevisto } from '../../../core/models';
+import { Aluno, Emprestimo, LivroPrevisto } from '../../../core/models';
 import { AlunoService } from '../../../core/services/aluno.service';
+import { EmprestimoService } from '../../../core/services/emprestimo.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { uploadUrl } from '../../../shared/utils/upload-url.util';
 
 @Component({
   selector: 'app-perfil-aluno',
   standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
   templateUrl: './perfil.component.html',
   styleUrl: './perfil.component.scss'
 })
 export class PerfilAlunoComponent implements OnInit {
   private readonly alunoService = inject(AlunoService);
+  private readonly emprestimoService = inject(EmprestimoService);
   private readonly notification = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -28,6 +31,9 @@ export class PerfilAlunoComponent implements OnInit {
   readonly aluno = signal<Aluno | null>(null);
   readonly livrosPrevistos = signal<LivroPrevisto[]>([]);
   readonly alunoId = signal<number | null>(null);
+
+  readonly emprestimos = signal<Emprestimo[]>([]);
+  readonly emprestimoExpandidoId = signal<number | null>(null);
 
   readonly fotoUrl = computed(() => uploadUrl(this.aluno()?.fotoUrl ?? null));
 
@@ -54,6 +60,7 @@ export class PerfilAlunoComponent implements OnInit {
         next: (aluno) => {
           this.aluno.set(aluno);
           this.carregarLivrosPrevistos(id);
+          this.carregarEmprestimos(id);
         },
         error: (error) => {
           this.notification.error(this.notification.extractErrorMessage(error, 'Não foi possível carregar o aluno.'));
@@ -70,6 +77,25 @@ export class PerfilAlunoComponent implements OnInit {
         );
       }
     });
+  }
+
+  private carregarEmprestimos(id: number): void {
+    this.emprestimoService.listar({ alunoId: id }).subscribe({
+      next: (response) => this.emprestimos.set(response.data),
+      error: (error) => {
+        this.notification.error(
+          this.notification.extractErrorMessage(error, 'Não foi possível carregar o histórico de empréstimos.')
+        );
+      }
+    });
+  }
+
+  alternarAssinatura(emprestimoId: number): void {
+    this.emprestimoExpandidoId.set(this.emprestimoExpandidoId() === emprestimoId ? null : emprestimoId);
+  }
+
+  assinaturaUrlDe(emprestimo: Emprestimo): string | null {
+    return uploadUrl(emprestimo.assinatura?.url ?? null);
   }
 
   statusClasse(status: LivroPrevisto['status']): string {

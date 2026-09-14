@@ -101,3 +101,78 @@
     font-weight: 500;
   }
 }
+
+.historico-hint {
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  margin: 0 0 var(--space-sm);
+}
+
+.emprestimo-card {
+  background: var(--color-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.emprestimo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-family);
+  min-height: 56px;
+
+  &:hover {
+    background: var(--color-surface-container-high);
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
+.emprestimo-data {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-on-surface);
+}
+
+.emprestimo-itens {
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emprestimo-assinatura {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--color-outline-variant);
+
+  .comprovante-label {
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+    margin: 12px 0 4px;
+  }
+
+  .assinatura-imagem {
+    display: block;
+    max-width: 320px;
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-default);
+    box-shadow: var(--elevation-1);
+  }
+}
