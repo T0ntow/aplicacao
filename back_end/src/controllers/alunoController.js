@@ -1,8 +1,21 @@
+const fs = require('fs');
+const path = require('path');
 const { Op } = require('sequelize');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
-const { Aluno, Turma, Curso, AnoSerie, Livro, Distribuicao, Exemplar } = require('../models');
-const { uploadFoto, caminhoPublico } = require('../utils/uploads');
+const { Aluno, Turma, Curso, AnoSerie, Livro, Distribuicao, Exemplar, Emprestimo } = require('../models');
+const { uploadFoto, caminhoPublico, PASTA_UPLOADS } = require('../utils/uploads');
+
+/** Remove do disco um arquivo de foto anterior (ignora se ja nao existir). */
+function removerFotoAnterior(fotoUrlRelativa) {
+  if (!fotoUrlRelativa) return;
+  const caminhoAbsoluto = path.join(PASTA_UPLOADS, fotoUrlRelativa);
+  fs.unlink(caminhoAbsoluto, (err) => {
+    if (err && err.code !== 'ENOENT') {
+      console.error('Falha ao remover foto anterior do aluno:', err.message);
+    }
+  });
+}
 
 const INCLUDE_TURMA = {
   model: Turma,
@@ -79,7 +92,16 @@ const remover = asyncHandler(async (req, res) => {
     throw ApiError.conflict('Nao e possivel excluir aluno com distribuicoes em aberto');
   }
 
+  const possuiHistoricoEmprestimo = await Emprestimo.count({ where: { alunoId: aluno.id } });
+  if (possuiHistoricoEmprestimo > 0) {
+    throw ApiError.conflict(
+      'Este aluno ja possui historico de emprestimos e nao pode ser excluido, para preservar a rastreabilidade.'
+    );
+  }
+
+  const fotoAnterior = aluno.fotoUrl;
   await aluno.destroy();
+  removerFotoAnterior(fotoAnterior);
   res.status(204).send();
 });
 
@@ -135,8 +157,10 @@ const uploadFotoHandler = [
     if (!aluno) throw ApiError.notFound('Aluno nao encontrado');
     if (!req.file) throw ApiError.badRequest('Arquivo de foto nao enviado (campo "foto")');
 
+    const fotoAnterior = aluno.fotoUrl;
     aluno.fotoUrl = `alunos/${req.file.filename}`;
     await aluno.save();
+    removerFotoAnterior(fotoAnterior);
 
     res.json(serializar(aluno));
   }),
