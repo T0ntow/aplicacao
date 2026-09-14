@@ -1,0 +1,93 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Gestão de Turmas</h1>
+      <p>Gerencie as turmas e seus alunos vinculados.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-flat-button color="primary" routerLink="/turmas/novo">
+        <mat-icon>add</mat-icon>
+        Nova Turma
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="filtroForm" class="filters-form">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="curso" placeholder="Buscar por curso..." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Ano letivo</mat-label>
+      <input matInput type="number" formControlName="anoLetivo" />
+    </mat-form-field>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="table-scroll-container">
+    <table mat-table [dataSource]="turmasPaginadas()" class="full-width data-table">
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef>Nome da Turma</th>
+        <td mat-cell *matCellDef="let turma" class="cell-strong">{{ turma.nome }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="curso">
+        <th mat-header-cell *matHeaderCellDef>Curso</th>
+        <td mat-cell *matCellDef="let turma">{{ turma.curso }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="anoLetivo">
+        <th mat-header-cell *matHeaderCellDef>Ano Letivo</th>
+        <td mat-cell *matCellDef="let turma">
+          <span class="status-chip status-chip--info">{{ turma.anoLetivo }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="qtdAlunos">
+        <th mat-header-cell *matHeaderCellDef>Qtd. Alunos</th>
+        <td mat-cell *matCellDef="let turma">
+          <span class="status-chip status-chip--neutral">{{ qtdAlunos(turma.id) ?? '—' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let turma">
+          <button mat-icon-button [routerLink]="['/turmas', turma.id, 'editar']" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          @if (isAdmin()) {
+            <button mat-icon-button color="warn" (click)="excluir(turma)" matTooltip="Excluir">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (!loading() && turmas().length === 0) {
+      <div class="empty-state">
+        <mat-icon>groups</mat-icon>
+        <p>Nenhuma turma encontrada.</p>
+      </div>
+    }
+
+    @if (turmas().length > 0) {
+      <mat-paginator
+        [length]="turmas().length"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+      />
+    }
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Distribuições</h1>
+      <p>Histórico de entregas de livros didáticos por aluno.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button color="primary" routerLink="/distribuicoes/kit">
+        <mat-icon>group_add</mat-icon>
+        Distribuir kit por turma
+      </button>
+      <button mat-flat-button color="primary" routerLink="/distribuicoes/novo">
+        <mat-icon>add</mat-icon>
+        Nova distribuição
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="filtroForm" class="filters-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Turma</mat-label>
+      <mat-select formControlName="turmaId">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (turma of turmas(); track turma.id) {
+          <mat-option [value]="turma.id">{{ turma.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (status of statusOptions; track status) {
+          <mat-option [value]="status">{{ status }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card>
+    <div class="table-scroll-container">
+      <table mat-table [dataSource]="distribuicoes()" class="full-width data-table">
+        <ng-container matColumnDef="aluno">
+          <th mat-header-cell *matHeaderCellDef>Aluno</th>
+          <td mat-cell *matCellDef="let d">{{ d.aluno?.nome ?? ('#' + d.alunoId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="exemplar">
+          <th mat-header-cell *matHeaderCellDef>Exemplar</th>
+          <td mat-cell *matCellDef="let d">{{ d.exemplar?.codigoPatrimonial ?? ('#' + d.exemplarId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataDistribuicao">
+          <th mat-header-cell *matHeaderCellDef>Distribuído em</th>
+          <td mat-cell *matCellDef="let d">{{ d.dataDistribuicao | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataPrevistaDevolucao">
+          <th mat-header-cell *matHeaderCellDef>Devolução prevista</th>
+          <td mat-cell *matCellDef="let d">{{ d.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let d">
+            <mat-chip-set>
+              <mat-chip [class]="'status-' + d.status" [disabled]="true">{{ d.status }}</mat-chip>
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let d">
+            @if (isAdmin() && d.status !== 'devolvido') {
+              <button mat-icon-button color="warn" (click)="cancelar(d)" matTooltip="Cancelar distribuição">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    @if (!loading() && distribuicoes().length === 0) {
+      <div class="empty-state">
+        <mat-icon>assignment_turned_in</mat-icon>
+        <p>Nenhuma distribuição encontrada.</p>
+      </div>
+    }
+  </mat-card>
+</div>

@@ -1,0 +1,146 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Acervo de Livros Didáticos</h1>
+      <p>Gerencie o catálogo completo de materiais didáticos da instituição.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button type="button">
+        <mat-icon>download</mat-icon>
+        Exportar
+      </button>
+      <button mat-flat-button color="primary" routerLink="/livros/novo">
+        <mat-icon>add</mat-icon>
+        Novo Livro
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="filters-card">
+    <form [formGroup]="filtroForm" class="filters-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput formControlName="titulo" placeholder="Buscar por título ou autor..." />
+      </mat-form-field>
+
+      <div class="discipline-chips">
+        @for (disciplina of disciplinasDisponiveis(); track disciplina) {
+          <button
+            type="button"
+            class="chip-filter"
+            [class.chip-filter--active]="filtroForm.controls.disciplina.value === disciplina"
+            (click)="filtrarPorDisciplina(disciplina)"
+          >
+            {{ disciplina }}
+            @if (filtroForm.controls.disciplina.value === disciplina) {
+              <mat-icon (click)="limparDisciplina(); $event.stopPropagation()">close</mat-icon>
+            }
+          </button>
+        }
+
+        <button type="button" class="chip-filter chip-filter--menu" [matMenuTriggerFor]="maisFiltrosMenu">
+          <mat-icon>tune</mat-icon>
+          Mais Filtros
+        </button>
+        <mat-menu #maisFiltrosMenu="matMenu">
+          <div class="menu-filtro" (click)="$event.stopPropagation()">
+            <mat-checkbox
+              [checked]="somenteDisponiveis()"
+              (change)="alternarSomenteDisponiveis($event.checked)"
+            >
+              Somente com exemplares disponíveis
+            </mat-checkbox>
+          </div>
+        </mat-menu>
+      </div>
+    </form>
+  </mat-card>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="table-scroll-container">
+    <table mat-table [dataSource]="livrosPaginados()" class="full-width data-table">
+      <ng-container matColumnDef="titulo">
+        <th mat-header-cell *matHeaderCellDef class="col-titulo">Título</th>
+        <td mat-cell *matCellDef="let livro" class="col-titulo">
+          <div class="titulo-cell">
+            <mat-icon class="titulo-icon">menu_book</mat-icon>
+            <div>
+              <div class="titulo-nome" [matTooltip]="livro.titulo">{{ livro.titulo }}</div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="autor">
+        <th mat-header-cell *matHeaderCellDef class="col-autor">Autor</th>
+        <td mat-cell *matCellDef="let livro" class="col-autor">{{ livro.autor }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="disciplina">
+        <th mat-header-cell *matHeaderCellDef class="col-disciplina">Disciplina</th>
+        <td mat-cell *matCellDef="let livro" class="col-disciplina">
+          <span class="status-chip status-chip--info">{{ livro.disciplina }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="editora">
+        <th mat-header-cell *matHeaderCellDef class="col-editora">Editora / Ano</th>
+        <td mat-cell *matCellDef="let livro" class="col-editora">{{ livro.editora }} &bull; {{ livro.anoEdicao }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantidadeTotal">
+        <th mat-header-cell *matHeaderCellDef class="col-total">Total</th>
+        <td mat-cell *matCellDef="let livro" class="col-total">{{ livro.quantidadeTotal }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="disponiveis">
+        <th mat-header-cell *matHeaderCellDef class="col-disponiveis">Disponíveis</th>
+        <td mat-cell *matCellDef="let livro" class="col-disponiveis">
+          <span class="status-chip" [class]="disponibilidadeClasse(livro)">
+            {{ livro.contagemExemplares?.disponivel ?? 0 }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef class="col-acoes">Ações</th>
+        <td mat-cell *matCellDef="let livro" class="col-acoes">
+          <div class="acoes-cell">
+            <button mat-icon-button [routerLink]="['/livros', livro.id, 'exemplares']" matTooltip="Gerenciar exemplares">
+              <mat-icon>inventory_2</mat-icon>
+            </button>
+            <button mat-icon-button [routerLink]="['/livros', livro.id, 'editar']" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            @if (isAdmin()) {
+              <button mat-icon-button color="warn" (click)="excluir(livro)" matTooltip="Excluir">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (!loading() && livrosFiltrados().length === 0) {
+      <div class="empty-state">
+        <mat-icon>menu_book</mat-icon>
+        <p>Nenhum livro encontrado.</p>
+      </div>
+    }
+
+    <app-pagination-bar
+      [length]="livrosFiltrados().length"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      itemLabel="livros"
+      (pageChange)="onPageChange($event)"
+    />
+  </div>
+</div>

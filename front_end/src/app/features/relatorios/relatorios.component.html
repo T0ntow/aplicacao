@@ -1,0 +1,98 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Relatórios e Exportação</h1>
+      <p>Configure e extraia dados detalhados do sistema. Selecione o tipo de extrato desejado e o formato de saída para análise offline.</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="gerar()" class="relatorios-layout">
+    <div class="tipo-column">
+      <h2 class="section-title">
+        <mat-icon>insights</mat-icon>
+        Tipo de Relatório
+      </h2>
+      <div class="tipo-list">
+        @for (tipo of tipos; track tipo.value) {
+          <mat-card
+            class="tipo-card"
+            [class.selected]="form.controls.tipo.value === tipo.value"
+            (click)="form.controls.tipo.setValue(tipo.value)"
+          >
+            <div class="tipo-icon">
+              <mat-icon>{{ tipo.icon }}</mat-icon>
+            </div>
+            <div class="tipo-text">
+              <h3>{{ tipo.label }}</h3>
+              <p>{{ tipo.descricao }}</p>
+            </div>
+            <mat-icon class="tipo-check">
+              {{ form.controls.tipo.value === tipo.value ? 'check_circle' : 'radio_button_unchecked' }}
+            </mat-icon>
+          </mat-card>
+        }
+      </div>
+
+      @if (mostrarFiltrosDistribuicao) {
+        <mat-card class="filtros-card">
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Turma (opcional)</mat-label>
+              <mat-select formControlName="turmaId">
+                <mat-option [value]="null">Todas</mat-option>
+                @for (turma of turmas(); track turma.id) {
+                  <mat-option [value]="turma.id">{{ turma.nome }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Status (opcional)</mat-label>
+              <mat-select formControlName="status">
+                <mat-option [value]="null">Todos</mat-option>
+                @for (status of statusOptions; track status) {
+                  <mat-option [value]="status">{{ status }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <mat-card class="config-card">
+      <h3>Configurações de Exportação</h3>
+
+      <span class="config-label">Formato de Saída</span>
+      <div class="formato-toggle">
+        <button
+          type="button"
+          class="formato-option"
+          [class.formato-option--active]="form.controls.formato.value === 'pdf'"
+          (click)="form.controls.formato.setValue('pdf')"
+        >
+          <mat-icon>picture_as_pdf</mat-icon>
+          Documento PDF
+        </button>
+        <button
+          type="button"
+          class="formato-option"
+          [class.formato-option--active]="form.controls.formato.value === 'csv'"
+          (click)="form.controls.formato.setValue('csv')"
+        >
+          <mat-icon>table_chart</mat-icon>
+          Planilha CSV
+        </button>
+      </div>
+
+      <button mat-flat-button color="primary" type="submit" class="gerar-button" [disabled]="gerando()">
+        <mat-icon>download</mat-icon>
+        Gerar e Baixar Relatório
+      </button>
+
+      @if (gerando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </mat-card>
+  </form>
+</div>

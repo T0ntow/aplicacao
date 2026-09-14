@@ -1,0 +1,293 @@
+@use '@angular/material' as mat;
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root {
+  /* ---- Design system colors (DESIGN.md) ---- */
+  --color-surface: #fbf9f8;
+  --color-surface-dim: #dcd9d9;
+  --color-surface-bright: #fbf9f8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f6f3f2;
+  --color-surface-container: #f0eded;
+  --color-surface-container-high: #eae8e7;
+  --color-surface-container-highest: #e4e2e1;
+  --color-on-surface: #1b1c1c;
+  --color-on-surface-variant: #414750;
+  --color-inverse-surface: #303030;
+  --color-inverse-on-surface: #f3f0f0;
+  --color-outline: #727781;
+  --color-outline-variant: #c1c7d1;
+  --color-surface-tint: #1a619d;
+
+  --color-primary: #003e6b;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #005691;
+  --color-on-primary-container: #a0cbff;
+  --color-inverse-primary: #9ecaff;
+
+  --color-secondary: #575f67;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #d8e1ea;
+  --color-on-secondary-container: #5b646b;
+
+  --color-tertiary: #393d40;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #505457;
+  --color-on-tertiary-container: #c5c8cb;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-primary-fixed: #d1e4ff;
+  --color-primary-fixed-dim: #9ecaff;
+  --color-on-primary-fixed: #001d36;
+  --color-on-primary-fixed-variant: #00497c;
+
+  --color-background: #fbf9f8;
+  --color-on-background: #1b1c1c;
+  --color-surface-variant: #e4e2e1;
+
+  /* Semantic status colors */
+  --color-success: #1e7e34;
+  --color-success-bg: #e3f3e6;
+  --color-warning: #b25e00;
+  --color-warning-bg: #fdead1;
+  --color-danger: #ba1a1a;
+  --color-danger-bg: #ffdad6;
+  --color-info: #005691;
+  --color-info-bg: #e3edf7;
+
+  /* Typography */
+  --font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-base: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --container-max: 1280px;
+  --gutter: 20px;
+
+  /* Radius */
+  --radius-sm: 2px;
+  --radius-default: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Elevation */
+  --elevation-1: 0px 2px 4px rgba(0, 0, 0, 0.05);
+  --elevation-2: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  --elevation-3: 0px 12px 24px rgba(0, 0, 0, 0.15);
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$blue-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: (
+      plain-family: 'Inter, "Helvetica Neue", Arial, sans-serif',
+      brand-family: 'Inter, "Helvetica Neue", Arial, sans-serif',
+    ),
+    density: 0,
+  ));
+
+  /* Override generated Material tokens with our exact institutional palette */
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: var(--color-primary-container);
+  --mat-sys-on-primary-container: #ffffff;
+  --mat-sys-secondary: var(--color-secondary);
+  --mat-sys-on-secondary: var(--color-on-secondary);
+  --mat-sys-secondary-container: var(--color-secondary-container);
+  --mat-sys-on-secondary-container: var(--color-on-secondary-container);
+  --mat-sys-error: var(--color-error);
+  --mat-sys-on-error: var(--color-on-error);
+  --mat-sys-error-container: var(--color-error-container);
+  --mat-sys-on-error-container: var(--color-on-error-container);
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-on-surface: var(--color-on-surface);
+  --mat-sys-surface-variant: var(--color-surface-variant);
+  --mat-sys-on-surface-variant: var(--color-on-surface-variant);
+  --mat-sys-outline: var(--color-outline);
+  --mat-sys-outline-variant: var(--color-outline-variant);
+  --mat-sys-background: var(--color-background);
+  --mat-sys-on-background: var(--color-on-background);
+  --mat-sys-surface-container-lowest: var(--color-surface-container-lowest);
+  --mat-sys-surface-container-low: var(--color-surface-container-low);
+  --mat-sys-surface-container: var(--color-surface-container);
+  --mat-sys-surface-container-high: var(--color-surface-container-high);
+  --mat-sys-surface-container-highest: var(--color-surface-container-highest);
+  --mat-sys-corner-small: var(--radius-default);
+  --mat-sys-corner-medium: var(--radius-md);
+  --mat-sys-corner-large: var(--radius-lg);
+  --mat-sys-level1: var(--elevation-1);
+  --mat-sys-level2: var(--elevation-2);
+  --mat-sys-level3: var(--elevation-3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+}
+
+.snackbar-success {
+  --mdc-snackbar-container-color: var(--color-success);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.snackbar-error {
+  --mdc-snackbar-container-color: var(--color-danger);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+}
+
+.page-container {
+  padding: var(--space-md);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  background: var(--color-surface-container);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 40px;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    color: var(--color-on-surface);
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    margin: 0;
+    color: var(--color-on-surface);
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.page-header-actions {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.table-scroll-container {
+  overflow-x: auto;
+  width: 100%;
+  background: var(--color-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+}
+
+.data-table {
+  width: 100%;
+
+  th.mat-mdc-header-cell {
+    background-color: var(--color-surface-container-high);
+    color: var(--color-on-surface-variant);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  td.mat-mdc-cell, th.mat-mdc-header-cell {
+    padding: 12px 16px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.filters-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  margin-bottom: var(--space-md);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  margin-top: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--color-on-surface-variant);
+}
+
+.surface-card {
+  background: var(--color-surface-container-lowest);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+  padding: var(--space-lg);
+}
+
+/* Status / semantic chips, reused across list screens */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.status-chip--success { background: var(--color-success-bg); color: var(--color-success); }
+.status-chip--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.status-chip--danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.status-chip--info { background: var(--color-info-bg); color: var(--color-info); }
+.status-chip--neutral { background: var(--color-surface-container-high); color: var(--color-on-surface-variant); }

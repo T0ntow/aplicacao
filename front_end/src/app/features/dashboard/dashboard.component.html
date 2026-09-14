@@ -1,0 +1,119 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Visão Geral</h1>
+      <p>Gestão do Acervo Didático</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button color="primary" [disabled]="exportando()" (click)="exportarAcervo()">
+        <mat-icon>download</mat-icon>
+        Exportar
+      </button>
+      <button mat-flat-button color="primary" routerLink="/distribuicoes/novo">
+        <mat-icon>add</mat-icon>
+        Novo Empréstimo
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (!loading() && resumo()) {
+    <div class="tiles-grid">
+      @for (tile of tiles(); track tile.label) {
+        <mat-card class="stat-tile" [routerLink]="tile.link">
+          <div class="tile-header">
+            <span class="tile-label">{{ tile.label }}</span>
+            <div class="tile-icon" [class]="tile.colorClass">
+              <mat-icon>{{ tile.icon }}</mat-icon>
+            </div>
+          </div>
+          <span class="tile-value">{{ tile.value }}</span>
+        </mat-card>
+      }
+    </div>
+
+    <div class="dashboard-columns">
+      <mat-card class="surface-card status-card">
+        <div class="card-header-row">
+          <h2>Status de Distribuição</h2>
+          <a routerLink="/distribuicoes" class="ver-todas-link">
+            Ver todas <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+
+        @if (loadingStatusTurmas()) {
+          <mat-progress-bar mode="indeterminate" />
+        } @else if (!statusTurmas().length) {
+          <p class="empty-state">Nenhuma turma cadastrada ainda.</p>
+        } @else {
+          <div class="table-scroll-container status-table-wrapper">
+            <table class="data-table status-table">
+              <thead>
+                <tr>
+                  <th>Turma</th>
+                  <th>Progresso</th>
+                  <th>Alunos</th>
+                  <th>Livros dist.</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (linha of statusTurmas(); track linha.turma.id) {
+                  <tr>
+                    <td>{{ linha.turma.nome }}</td>
+                    <td class="progresso-cell">
+                      <mat-progress-bar mode="determinate" [value]="linha.progresso" [color]="barraCor(linha.status)" />
+                      <span>{{ linha.progresso }}% concluído</span>
+                    </td>
+                    <td>{{ linha.totalAlunos }}</td>
+                    <td>{{ linha.livrosDistribuidos }}</td>
+                    <td>
+                      <span class="status-chip" [class]="statusChipClass(linha.status)">{{ statusLabel(linha.status) }}</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="surface-card atividades-card">
+        <div class="card-header-row">
+          <h2>Atividades Recentes</h2>
+        </div>
+
+        @if (loadingAtividades()) {
+          <mat-progress-bar mode="indeterminate" />
+        } @else if (!atividades().length) {
+          <p class="empty-state">Nenhuma atividade recente.</p>
+        } @else {
+          <ul class="atividades-list">
+            @for (atividade of atividades(); track atividade.data.getTime() + atividade.titulo) {
+              <li>
+                <span class="atividade-dot" [class]="atividadeIconClass(atividade.tipo)"></span>
+                <div class="atividade-conteudo">
+                  <strong>{{ atividade.titulo }}</strong>
+                  <p>{{ atividade.descricao }}</p>
+                  <span class="atividade-meta">
+                    {{ tempoRelativo(atividade.data) }}
+                    @if (atividade.autor) {
+                      • Por {{ atividade.autor }}
+                    }
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        <a routerLink="/atividades" class="ver-todas-link ver-historico-link">
+          Ver histórico completo <mat-icon>arrow_forward</mat-icon>
+        </a>
+      </mat-card>
+    </div>
+  }
+</div>

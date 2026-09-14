@@ -1,0 +1,136 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Distribuição</h1>
+      <p>Gerencie o processo de entrega de livros didáticos, individualmente ou para turmas completas.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-button routerLink="/distribuicoes">
+        <mat-icon>history</mat-icon>
+        Histórico
+      </button>
+    </div>
+  </div>
+
+  <nav class="tabs-bar">
+    <a class="tab-link tab-link--active" routerLink="/distribuicoes/novo">Distribuição Individual</a>
+    <a class="tab-link" routerLink="/distribuicoes/kit">Distribuição em Lote (Turma)</a>
+  </nav>
+
+  <div class="distribuicao-layout">
+    <mat-card class="form-card">
+      <h2>Dados da Entrega</h2>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Turma (filtro)</mat-label>
+            <mat-select formControlName="turmaId">
+              <mat-option [value]="null">Selecione para filtrar alunos</mat-option>
+              @for (turma of turmas(); track turma.id) {
+                <mat-option [value]="turma.id">{{ turma.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Aluno</mat-label>
+            <mat-icon matPrefix>person_search</mat-icon>
+            <mat-select formControlName="alunoId" required>
+              @for (aluno of alunos(); track aluno.id) {
+                <mat-option [value]="aluno.id">{{ aluno.nome }} ({{ aluno.matricula }})</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Selecione uma turma para listar os alunos.</mat-hint>
+            @if (form.controls.alunoId.hasError('required') && form.controls.alunoId.touched) {
+              <mat-error>Selecione o aluno.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Livro</mat-label>
+            <mat-icon matPrefix>menu_book</mat-icon>
+            <mat-select formControlName="livroId">
+              @for (livro of livros(); track livro.id) {
+                <mat-option [value]="livro.id">{{ livro.titulo }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Exemplar disponível</mat-label>
+            <mat-select formControlName="exemplarId" required>
+              @for (exemplar of exemplaresDisponiveis(); track exemplar.id) {
+                <mat-option [value]="exemplar.id">{{ exemplar.codigoPatrimonial }} ({{ exemplar.estadoFisico }})</mat-option>
+              }
+            </mat-select>
+            @if (exemplaresDisponiveis().length === 0 && form.controls.livroId.value) {
+              <mat-hint>Nenhum exemplar disponível para este livro.</mat-hint>
+            }
+            @if (form.controls.exemplarId.hasError('required') && form.controls.exemplarId.touched) {
+              <mat-error>Selecione o exemplar.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data prevista de devolução</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dataPrevistaDevolucao" required />
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (form.controls.dataPrevistaDevolucao.hasError('required') && form.controls.dataPrevistaDevolucao.touched) {
+              <mat-error>Informe a data prevista de devolução.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/distribuicoes">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+            Confirmar Entrega
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </form>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <h3>Resumo da Operação</h3>
+
+      @if (alunoSelecionado(); as aluno) {
+        <div class="summary-aluno">
+          <div class="summary-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div>
+            <div class="summary-nome">{{ aluno.nome }}</div>
+            <div class="summary-meta">Matrícula: {{ aluno.matricula }}</div>
+          </div>
+        </div>
+      } @else {
+        <p class="summary-placeholder">Selecione um aluno para ver o resumo.</p>
+      }
+
+      @if (exemplarSelecionado(); as exemplar) {
+        <div class="summary-itens">
+          <span class="summary-itens-title">Item a ser entregue</span>
+          <div class="summary-item">
+            <mat-icon>menu_book</mat-icon>
+            <div>
+              <div class="summary-item-nome">{{ livroSelecionadoNome() }}</div>
+              <div class="summary-item-meta">Cód. {{ exemplar.codigoPatrimonial }}</div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="summary-note">
+        <mat-icon>info</mat-icon>
+        <span>Um termo de responsabilidade digital será gerado e vinculado ao perfil do aluno após a confirmação.</span>
+      </div>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,217 @@
+.tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 599px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--space-md) var(--space-lg);
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+  transition: box-shadow 0.15s ease;
+
+  &:hover {
+    box-shadow: var(--elevation-2);
+  }
+}
+
+.tile-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-default);
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 22px;
+    height: 22px;
+    width: 22px;
+  }
+}
+
+.tile-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  color: var(--color-on-surface);
+}
+
+.tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+
+.tile-blue .tile-icon { background: var(--color-info-bg); color: var(--color-info); }
+.tile-indigo .tile-icon { background: var(--color-secondary-container); color: var(--color-secondary); }
+.tile-green .tile-icon { background: var(--color-success-bg); color: var(--color-success); }
+.tile-orange .tile-icon { background: var(--color-warning-bg); color: var(--color-warning); }
+.tile-red .tile-icon { background: var(--color-danger-bg); color: var(--color-danger); }
+.tile-purple .tile-icon { background: var(--color-primary-container); color: #ffffff; }
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-md);
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+}
+
+.ver-todas-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary-container);
+  text-decoration: none;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.status-card h2 {
+  margin: 0;
+}
+
+.status-table-wrapper {
+  box-shadow: none;
+}
+
+.status-table {
+  td, th {
+    padding: 12px 16px;
+  }
+}
+
+.progresso-cell {
+  min-width: 160px;
+
+  mat-progress-bar {
+    margin-bottom: 4px;
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.atividades-card {
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+}
+
+.atividades-list {
+  list-style: none;
+  margin: 0 0 var(--space-sm);
+  padding: 0 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: 360px;
+  overflow-y: auto;
+
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}
+
+.ver-historico-link {
+  display: flex;
+  width: 100%;
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-outline-variant);
+  justify-content: center;
+}
+
+.atividade-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.atividade-dot--info { background: var(--color-info); }
+.atividade-dot--danger { background: var(--color-danger); }
+
+.atividade-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-on-surface);
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+  }
+
+  .atividade-meta {
+    font-size: 12px;
+    color: var(--color-outline);
+  }
+}

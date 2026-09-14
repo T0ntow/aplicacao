@@ -1,0 +1,171 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Distribuição</h1>
+      <p>Gerencie o processo de entrega de livros didáticos, individualmente ou para turmas completas.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-button routerLink="/distribuicoes">
+        <mat-icon>history</mat-icon>
+        Histórico
+      </button>
+    </div>
+  </div>
+
+  <nav class="tabs-bar">
+    <a class="tab-link" routerLink="/distribuicoes/novo">Distribuição Individual</a>
+    <a class="tab-link tab-link--active" routerLink="/distribuicoes/kit">Distribuição em Lote (Turma)</a>
+  </nav>
+
+  <div class="distribuicao-layout">
+    <mat-card class="form-card">
+      <h2>Dados da Entrega em Lote</h2>
+      <p class="description">
+        Selecione uma turma e um ou mais livros: o sistema aloca automaticamente exemplares disponíveis
+        para cada aluno da turma, um exemplar de cada livro selecionado.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Turma</mat-label>
+            <mat-icon matPrefix>groups</mat-icon>
+            <mat-select formControlName="turmaId" required>
+              @for (turma of turmas(); track turma.id) {
+                <mat-option [value]="turma.id">{{ turma.nome }} ({{ turma.curso }})</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.turmaId.hasError('required') && form.controls.turmaId.touched) {
+              <mat-error>Selecione a turma.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Livros</mat-label>
+            <mat-icon matPrefix>menu_book</mat-icon>
+            <mat-select formControlName="livroIds" multiple required>
+              @for (livro of livros(); track livro.id) {
+                <mat-option [value]="livro.id">{{ livro.titulo }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.livroIds.hasError('required') && form.controls.livroIds.touched) {
+              <mat-error>Selecione ao menos um livro.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (livrosSelecionados().length > 0) {
+            <mat-chip-set class="selected-chips">
+              @for (livro of livrosSelecionados(); track livro.id) {
+                <mat-chip (removed)="removerLivro(livro.id)">
+                  {{ livro.titulo }}
+                  <button matChipRemove aria-label="Remover livro" (click)="removerLivro(livro.id)">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip>
+              }
+            </mat-chip-set>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data prevista de devolução</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dataPrevistaDevolucao" required />
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (form.controls.dataPrevistaDevolucao.hasError('required') && form.controls.dataPrevistaDevolucao.touched) {
+              <mat-error>Informe a data prevista de devolução.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/distribuicoes">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+            <mat-icon>group_add</mat-icon>
+            Distribuir Kit
+          </button>
+        </div>
+      </form>
+
+      @if (resultado(); as r) {
+        <div class="resultado-block">
+          <h3>Resultado da distribuição em lote</h3>
+
+          @if (r.sucesso?.length) {
+            <h4 class="success-title">
+              <mat-icon>check_circle</mat-icon>
+              Sucessos ({{ r.sucesso?.length }})
+            </h4>
+            <mat-nav-list>
+              @for (item of r.sucesso; track item.distribuicaoId ?? (item.alunoId + '-' + item.livroId)) {
+                <mat-list-item>
+                  {{ item.alunoNome ?? ('Aluno #' + item.alunoId) }} — livro #{{ item.livroId }}
+                  @if (item.mensagem) {
+                    <span class="item-message">({{ item.mensagem }})</span>
+                  }
+                </mat-list-item>
+              }
+            </mat-nav-list>
+          }
+
+          @if (r.falhas?.length) {
+            <h4 class="failure-title">
+              <mat-icon>error_outline</mat-icon>
+              Falhas ({{ r.falhas?.length }})
+            </h4>
+            <mat-nav-list>
+              @for (item of r.falhas; track (item.alunoId + '-' + item.livroId)) {
+                <mat-list-item>
+                  {{ item.alunoNome ?? ('Aluno #' + item.alunoId) }} — livro #{{ item.livroId }}
+                  @if (item.mensagem) {
+                    <span class="item-message">({{ item.mensagem }})</span>
+                  }
+                </mat-list-item>
+              }
+            </mat-nav-list>
+          }
+
+          @if (!r.sucesso?.length && !r.falhas?.length) {
+            <pre class="raw-result">{{ r | json }}</pre>
+          }
+        </div>
+      }
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <h3>Resumo da Operação</h3>
+
+      @if (turmaSelecionada(); as turma) {
+        <div class="summary-turma">
+          <div class="summary-avatar">
+            <mat-icon>groups</mat-icon>
+          </div>
+          <div>
+            <div class="summary-nome">{{ turma.nome }}</div>
+            <div class="summary-meta">{{ turma.curso }} &bull; {{ turma.anoLetivo }}</div>
+          </div>
+        </div>
+      } @else {
+        <p class="summary-placeholder">Selecione uma turma para ver o resumo.</p>
+      }
+
+      @if (livrosSelecionados().length > 0) {
+        <span class="summary-itens-title">Itens a serem entregues ({{ livrosSelecionados().length }})</span>
+        @for (livro of livrosSelecionados(); track livro.id) {
+          <div class="summary-item">
+            <mat-icon>menu_book</mat-icon>
+            <div class="summary-item-nome">{{ livro.titulo }}</div>
+          </div>
+        }
+      }
+
+      <div class="summary-note">
+        <mat-icon>info</mat-icon>
+        <span>Um exemplar de cada livro selecionado será alocado automaticamente para cada aluno da turma.</span>
+      </div>
+    </mat-card>
+  </div>
+</div>

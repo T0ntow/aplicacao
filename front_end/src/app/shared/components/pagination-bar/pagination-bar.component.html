@@ -1,0 +1,36 @@
+<div class="pagination-bar">
+  <span class="pagination-info">
+    @if (length() === 0) {
+      Nenhum {{ itemLabel() }} encontrado
+    } @else {
+      Mostrando {{ inicio() }}-{{ fim() }} de {{ length() }} {{ itemLabel() }}
+    }
+  </span>
+
+  @if (totalPages() > 1) {
+    <div class="pagination-controls">
+      <button type="button" class="pagination-arrow" [disabled]="pageIndex() === 0" (click)="anterior()">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      @for (pagina of paginas(); track $index) {
+        @if (pagina === 'ellipsis') {
+          <span class="pagination-ellipsis">…</span>
+        } @else {
+          <button
+            type="button"
+            class="pagination-page"
+            [class.pagination-page--active]="pagina === pageIndex()"
+            (click)="irPara(pagina)"
+          >
+            {{ pagina + 1 }}
+          </button>
+        }
+      }
+
+      <button type="button" class="pagination-arrow" [disabled]="pageIndex() >= totalPages() - 1" (click)="proxima()">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  }
+</div>

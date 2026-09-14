@@ -1,0 +1,57 @@
+<div class="page-container">
+  <mat-card>
+    <div class="page-header">
+      <h2>{{ isEditMode() ? 'Editar livro' : 'Novo livro' }}</h2>
+      <button mat-button routerLink="/livros">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Autor</mat-label>
+          <input matInput formControlName="autor" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Disciplina</mat-label>
+          <input matInput formControlName="disciplina" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Editora</mat-label>
+          <input matInput formControlName="editora" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ano de edição</mat-label>
+          <input matInput type="number" formControlName="anoEdicao" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Quantidade total</mat-label>
+          <input matInput type="number" formControlName="quantidadeTotal" required />
+          <mat-hint>Quantidade de exemplares planejada para este título.</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" routerLink="/livros">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          {{ isEditMode() ? 'Salvar alterações' : 'Cadastrar' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

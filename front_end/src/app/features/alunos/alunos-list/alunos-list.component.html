@@ -1,0 +1,89 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Gestão de Alunos</h1>
+      <p>Gerencie matrículas, dados cadastrais e histórico de livros.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-flat-button color="primary" routerLink="/alunos/novo">
+        <mat-icon>person_add</mat-icon>
+        Novo Aluno
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="filtroForm" class="filters-form">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="nome" placeholder="Buscar por matrícula ou nome..." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Turma</mat-label>
+      <mat-select formControlName="turmaId">
+        <mat-option [value]="null">Todas as Turmas</mat-option>
+        @for (turma of turmas(); track turma.id) {
+          <mat-option [value]="turma.id">{{ turma.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="table-scroll-container">
+    <table mat-table [dataSource]="alunosPaginados()" class="full-width data-table">
+      <ng-container matColumnDef="matricula">
+        <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+        <td mat-cell *matCellDef="let aluno">{{ aluno.matricula }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef>Nome Completo</th>
+        <td mat-cell *matCellDef="let aluno" class="cell-strong">{{ aluno.nome }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="turma">
+        <th mat-header-cell *matHeaderCellDef>Turma</th>
+        <td mat-cell *matCellDef="let aluno">{{ nomeTurma(aluno.turmaId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let aluno">
+          <button mat-icon-button [routerLink]="['/alunos', aluno.id, 'editar']" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          @if (isAdmin()) {
+            <button mat-icon-button color="warn" (click)="excluir(aluno)" matTooltip="Excluir">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (!loading() && alunos().length === 0) {
+      <div class="empty-state">
+        <mat-icon>school</mat-icon>
+        <p>Nenhum aluno encontrado.</p>
+      </div>
+    }
+
+    @if (alunos().length > 0) {
+      <mat-paginator
+        [length]="alunos().length"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+      />
+    }
+  </div>
+</div>

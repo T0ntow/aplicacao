@@ -1,0 +1,9 @@
+mat-chip.status-atrasada {
+  --mdc-chip-elevated-container-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+mat-chip.status-em-dia {
+  --mdc-chip-elevated-container-color: var(--color-success-bg);
+  color: var(--color-success);
+}

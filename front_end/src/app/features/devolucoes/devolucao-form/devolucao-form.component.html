@@ -1,0 +1,107 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Devolução de Exemplares</h1>
+      <p>Processe o recebimento e avalie o estado físico do acervo.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-button routerLink="/devolucoes">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card class="devolucao-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline" class="full-width-field select-field">
+        <mat-label>Distribuição pendente</mat-label>
+        <mat-icon matPrefix>qr_code_scanner</mat-icon>
+        <mat-select formControlName="distribuicaoId" required>
+          @for (d of distribuicoesPendentes(); track d.id) {
+            <mat-option [value]="d.id">
+              #{{ d.id }} — {{ d.aluno?.nome ?? ('Aluno #' + d.alunoId) }} —
+              exemplar {{ d.exemplar?.codigoPatrimonial ?? ('#' + d.exemplarId) }}
+              (prevista: {{ d.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }})
+            </mat-option>
+          }
+        </mat-select>
+        @if (distribuicoesPendentes().length === 0 && !loading()) {
+          <mat-hint>Não há distribuições pendentes de devolução no momento.</mat-hint>
+        }
+        @if (form.controls.distribuicaoId.hasError('required') && form.controls.distribuicaoId.touched) {
+          <mat-error>Selecione a distribuição a ser devolvida.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (distribuicaoSelecionada(); as d) {
+        <div class="student-panel">
+          <div class="student-header">
+            <div class="student-identity">
+              <div class="student-avatar">
+                <mat-icon>account_circle</mat-icon>
+              </div>
+              <div>
+                <div class="student-name">{{ d.aluno?.nome ?? ('Aluno #' + d.alunoId) }}</div>
+                <div class="student-meta">
+                  Matrícula: {{ d.aluno?.matricula ?? '—' }}
+                  @if (d.aluno?.turma?.nome) {
+                    &bull; {{ d.aluno?.turma?.nome }}
+                  }
+                </div>
+              </div>
+            </div>
+            @if (d.status === 'atrasado') {
+              <span class="status-chip status-chip--danger">
+                <mat-icon>warning</mat-icon>
+                Atrasado
+              </span>
+            }
+          </div>
+
+          <div class="book-strip">
+            <mat-icon class="book-icon">menu_book</mat-icon>
+            <div>
+              <div class="book-title">Exemplar {{ d.exemplar?.codigoPatrimonial ?? ('#' + d.exemplarId) }}</div>
+              <div class="book-meta">
+                Devolução prevista: {{ d.dataPrevistaDevolucao | date: 'dd/MM/yyyy' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Estado físico recebido</mat-label>
+          <mat-select formControlName="estadoFisicoDevolucao" required>
+            @for (estado of estadosFisicos; track estado) {
+              <mat-option [value]="estado">{{ estado }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <div class="checkbox-field">
+          <mat-checkbox formControlName="perdido">Registrar como Extraviado/Perdido</mat-checkbox>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width-field">
+          <mat-label>Observações da avaliação</mat-label>
+          <textarea matInput formControlName="observacoes" rows="3" placeholder="Registre marcas, rasgos, ou anotações a lápis..."></textarea>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-button type="button" routerLink="/devolucoes">Cancelar</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          <mat-icon>check_circle</mat-icon>
+          Processar Devolução
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

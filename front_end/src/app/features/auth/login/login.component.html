@@ -1,0 +1,69 @@
+<div class="login-page">
+  <mat-card class="login-card">
+    <div class="login-header">
+      <div class="login-logo">
+        <mat-icon>account_balance</mat-icon>
+      </div>
+      <h1>Sistema de Gestão de Livros Didáticos</h1>
+      <p>Campus Vitória da Conquista</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>E-mail ou Matrícula</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="username" placeholder="Digite sua credencial" required />
+        <mat-icon matPrefix>person</mat-icon>
+        @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+          <mat-error>O e-mail é obrigatório.</mat-error>
+        }
+        @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+          <mat-error>Informe um e-mail válido.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Senha</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="senha"
+          autocomplete="current-password"
+          required
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="'Mostrar senha'"
+          [attr.aria-pressed]="!hidePassword()"
+        >
+          <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.senha.hasError('required') && form.controls.senha.touched) {
+          <mat-error>A senha é obrigatória.</mat-error>
+        }
+      </mat-form-field>
+
+      <a class="forgot-link" href="javascript:void(0)">Esqueci minha senha</a>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="full-width login-submit"
+        [disabled]="loading()"
+      >
+        @if (loading()) {
+          <mat-progress-spinner diameter="20" mode="indeterminate" />
+        } @else {
+          <ng-container>
+            Acessar Sistema
+            <mat-icon>arrow_forward</mat-icon>
+          </ng-container>
+        }
+      </button>
+    </form>
+  </mat-card>
+</div>

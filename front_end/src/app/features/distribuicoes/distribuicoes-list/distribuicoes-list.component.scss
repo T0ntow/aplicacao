@@ -1,0 +1,14 @@
+mat-chip.status-emAndamento {
+  --mdc-chip-elevated-container-color: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+mat-chip.status-devolvido {
+  --mdc-chip-elevated-container-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+mat-chip.status-atrasado {
+  --mdc-chip-elevated-container-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}

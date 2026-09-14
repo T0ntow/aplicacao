@@ -1,0 +1,131 @@
+.filters-card {
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+  margin-bottom: var(--space-md);
+}
+
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.search-field {
+  flex: 1 1 280px;
+  margin-bottom: -1.25em;
+}
+
+.discipline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+  }
+
+  &--active {
+    background: var(--color-primary-container);
+    border-color: var(--color-primary-container);
+    color: #ffffff;
+  }
+
+  &--menu {
+    margin-left: auto;
+  }
+}
+
+.menu-filtro {
+  padding: 8px 16px;
+}
+
+.titulo-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.titulo-icon {
+  color: var(--color-primary-container);
+  flex-shrink: 0;
+}
+
+.titulo-nome {
+  font-weight: 600;
+  color: var(--color-on-surface);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Larguras fixas para as colunas não quebrarem o layout com títulos longos */
+:host ::ng-deep .data-table {
+  table-layout: fixed;
+  min-width: 920px;
+
+  .col-titulo { width: 27%; }
+  .col-autor { width: 15%; }
+  .col-disciplina { width: 12%; }
+  .col-editora { width: 13%; }
+  .col-total { width: 7%; text-align: center; }
+  .col-disponiveis { width: 10%; text-align: center; }
+  .col-acoes { width: 16%; }
+
+  td.col-acoes {
+    padding-left: 4px;
+    padding-right: 8px;
+  }
+
+  td.col-autor,
+  td.col-editora {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.acoes-cell {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  justify-content: flex-end;
+
+  .mat-mdc-icon-button {
+    --mdc-icon-button-state-layer-size: 35px;
+    width: 35px;
+    height: 35px;
+    padding: 4px;
+
+    .mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+mat-paginator {
+  background: transparent;
+}

@@ -1,0 +1,66 @@
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav
+    #sidenav
+    class="layout-sidenav"
+    [mode]="sidenavMode()"
+    [opened]="sidenavOpened()"
+  >
+    <div class="brand">
+      <div class="brand-logo">
+        <mat-icon>account_balance</mat-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">IFBA Vitória da Conquista</span>
+        <span class="brand-subtitle">Gestão de Livros</span>
+      </div>
+    </div>
+    <mat-nav-list class="nav-list">
+      @for (item of visibleNavItems; track item.path) {
+        <a
+          mat-list-item
+          class="nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="active-link"
+          (click)="isHandset() && sidenav.close()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <header class="layout-topbar">
+      @if (isHandset()) {
+        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Abrir menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <div class="topbar-search">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Buscar no acervo..." aria-label="Buscar no acervo" />
+      </div>
+      <span class="spacer"></span>
+      @if (usuario(); as user) {
+        <div class="user-info" matTooltip="Perfil: {{ user.perfil }}">
+          <div class="user-text">
+            <span class="user-name">{{ user.nome }}</span>
+            <span class="user-role">{{ user.perfil }}</span>
+          </div>
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+        </div>
+      }
+      <button mat-button class="logout-button" (click)="logout()" aria-label="Sair do sistema">
+        <mat-icon>logout</mat-icon>
+        Sair
+      </button>
+    </header>
+
+    <main class="layout-content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

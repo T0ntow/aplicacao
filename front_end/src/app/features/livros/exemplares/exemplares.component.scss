@@ -1,0 +1,29 @@
+.subtitle {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.add-card {
+  padding: 16px;
+  margin-bottom: 16px;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+mat-card:not(.add-card) {
+  padding: 8px;
+}
+
+.inline-select {
+  width: 140px;
+  margin-bottom: -1.25em;
+}

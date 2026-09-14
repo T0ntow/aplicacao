@@ -1,0 +1,106 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Exemplares</h1>
+      @if (livro(); as l) {
+        <p class="subtitle">{{ l.titulo }} — {{ l.autor }}</p>
+      }
+    </div>
+    <button mat-button routerLink="/livros">
+      <mat-icon>arrow_back</mat-icon>
+      Voltar ao acervo
+    </button>
+  </div>
+
+  <mat-card class="add-card">
+    <h3>Cadastrar novo exemplar</h3>
+    <form [formGroup]="form" (ngSubmit)="adicionar()" class="add-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Código patrimonial</mat-label>
+        <input matInput formControlName="codigoPatrimonial" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado físico</mat-label>
+        <mat-select formControlName="estadoFisico" required>
+          @for (estado of estadosFisicos; track estado) {
+            <mat-option [value]="estado">{{ estado }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+        <mat-icon>add</mat-icon>
+        Adicionar
+      </button>
+    </form>
+  </mat-card>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card>
+    <div class="table-scroll-container">
+      <table mat-table [dataSource]="exemplares()" class="full-width">
+        <ng-container matColumnDef="codigoPatrimonial">
+          <th mat-header-cell *matHeaderCellDef>Código patrimonial</th>
+          <td mat-cell *matCellDef="let exemplar">{{ exemplar.codigoPatrimonial }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estadoFisico">
+          <th mat-header-cell *matHeaderCellDef>Estado físico</th>
+          <td mat-cell *matCellDef="let exemplar">
+            <mat-form-field appearance="outline" class="inline-select">
+              <mat-select
+                [value]="exemplar.estadoFisico"
+                (selectionChange)="atualizarEstado(exemplar, $event.value)"
+              >
+                @for (estado of estadosFisicos; track estado) {
+                  <mat-option [value]="estado">{{ estado }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let exemplar">
+            <mat-form-field appearance="outline" class="inline-select">
+              <mat-select
+                [value]="exemplar.status"
+                (selectionChange)="atualizarStatus(exemplar, $event.value)"
+              >
+                @for (status of statusOptions; track status) {
+                  <mat-option [value]="status">{{ status }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let exemplar">
+            @if (isAdmin()) {
+              <button mat-icon-button color="warn" (click)="excluir(exemplar)" matTooltip="Excluir">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    @if (!loading() && exemplares().length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <p>Nenhum exemplar cadastrado para este livro.</p>
+      </div>
+    }
+  </mat-card>
+</div>

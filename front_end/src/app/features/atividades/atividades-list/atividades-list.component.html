@@ -1,0 +1,73 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Log de Atividades</h1>
+      <p>Histórico completo de distribuições e devoluções registradas no sistema.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-stroked-button routerLink="/dashboard">
+        <mat-icon>arrow_back</mat-icon>
+        Voltar ao Dashboard
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="surface-card filtros-card">
+    <div class="filtros-row">
+      @for (item of filtros; track item.valor) {
+        <button
+          type="button"
+          class="chip-filter"
+          [class.chip-filter--active]="filtro() === item.valor"
+          (click)="selecionarFiltro(item.valor)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+  </mat-card>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card class="surface-card lista-card">
+    @if (!loading() && !atividadesFiltradas().length) {
+      <div class="empty-state">
+        <mat-icon>history</mat-icon>
+        <p>Nenhuma atividade encontrada para este filtro.</p>
+      </div>
+    } @else {
+      <ul class="atividades-list">
+        @for (atividade of atividadesPaginadas(); track atividade.data.getTime() + atividade.titulo) {
+          <li>
+            <span class="atividade-dot" [class]="atividadeIconClass(atividade.tipo)"></span>
+            <div class="atividade-conteudo">
+              <div class="atividade-topo">
+                <strong>{{ atividade.titulo }}</strong>
+                <span class="status-chip" [class]="atividadeChipClass(atividade.tipo)">
+                  {{ atividadeTipoLabel(atividade.tipo) }}
+                </span>
+              </div>
+              <p>{{ atividade.descricao }}</p>
+              <span class="atividade-meta">
+                {{ atividade.data | date: 'dd/MM/yyyy HH:mm' }} ({{ tempoRelativo(atividade.data) }})
+                @if (atividade.autor) {
+                  • Por {{ atividade.autor }}
+                }
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <app-pagination-bar
+        [length]="atividadesFiltradas().length"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        itemLabel="atividades"
+        (pageChange)="onPageChange($event)"
+      />
+    }
+  </mat-card>
+</div>

@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Devoluções</h1>
+      <p>Histórico de exemplares devolvidos pelos alunos.</p>
+    </div>
+    <div class="page-header-actions">
+      <button mat-flat-button color="primary" routerLink="/devolucoes/novo">
+        <mat-icon>assignment_return</mat-icon>
+        Registrar devolução
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="filtroForm" class="filters-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Turma</mat-label>
+      <mat-select formControlName="turmaId">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (turma of turmas(); track turma.id) {
+          <mat-option [value]="turma.id">{{ turma.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Situação</mat-label>
+      <mat-select formControlName="atrasada">
+        <mat-option [value]="null">Todas</mat-option>
+        <mat-option [value]="true">Somente atrasadas</mat-option>
+        <mat-option [value]="false">Somente em dia</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <mat-card>
+    <div class="table-scroll-container">
+      <table mat-table [dataSource]="devolucoes()" class="full-width data-table">
+        <ng-container matColumnDef="distribuicao">
+          <th mat-header-cell *matHeaderCellDef>Distribuição</th>
+          <td mat-cell *matCellDef="let dev">#{{ dev.distribuicaoId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dataDevolucao">
+          <th mat-header-cell *matHeaderCellDef>Data da devolução</th>
+          <td mat-cell *matCellDef="let dev">{{ dev.dataDevolucao | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estadoFisicoDevolucao">
+          <th mat-header-cell *matHeaderCellDef>Estado físico</th>
+          <td mat-cell *matCellDef="let dev">{{ dev.estadoFisicoDevolucao }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="atrasada">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let dev">
+            <mat-chip-set>
+              <mat-chip [class]="dev.atrasada ? 'status-atrasada' : 'status-em-dia'" [disabled]="true">
+                {{ dev.atrasada ? 'Atrasada' : 'Em dia' }}
+              </mat-chip>
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="observacoes">
+          <th mat-header-cell *matHeaderCellDef>Observações</th>
+          <td mat-cell *matCellDef="let dev">{{ dev.observacoes || '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    @if (!loading() && devolucoes().length === 0) {
+      <div class="empty-state">
+        <mat-icon>assignment_return</mat-icon>
+        <p>Nenhuma devolução encontrada.</p>
+      </div>
+    }
+  </mat-card>
+</div>
