@@ -42,6 +42,14 @@ const Distribuicao = sequelize.define(
       allowNull: true,
       field: 'usuario_responsavel_id',
     },
+    emprestimoId: {
+      // Agrupa esta distribuicao a um Emprestimo (varios livros entregues de
+      // uma vez, com uma unica assinatura). Nulo para distribuicoes criadas
+      // pelos fluxos antigos (individual avulsa ou kit por turma).
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'emprestimo_id',
+    },
   },
   {
     tableName: 'distribuicoes',

@@ -18,6 +18,7 @@ router.post(
     body('autor').trim().notEmpty().withMessage('Autor e obrigatorio'),
     body('disciplina').trim().notEmpty().withMessage('Disciplina e obrigatoria'),
     body('quantidadeTotal').optional().isInt({ min: 0 }).withMessage('quantidadeTotal deve ser um inteiro >= 0'),
+    body('anoSerieId').optional({ nullable: true }).isInt().withMessage('anoSerieId deve ser um numero inteiro'),
   ],
   validate,
   livroController.criar
@@ -25,7 +26,12 @@ router.post(
 
 router.get('/:id', param('id').isInt(), validate, livroController.obter);
 
-router.put('/:id', param('id').isInt(), validate, livroController.atualizar);
+router.put(
+  '/:id',
+  [param('id').isInt(), body('anoSerieId').optional({ nullable: true }).isInt()],
+  validate,
+  livroController.atualizar
+);
 
 router.delete('/:id', autorizar('admin'), param('id').isInt(), validate, livroController.remover);
 

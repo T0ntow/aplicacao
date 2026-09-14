@@ -30,6 +30,36 @@ const criar = asyncHandler(async (req, res) => {
   res.status(201).json(completa);
 });
 
+/**
+ * Devolucao em lote: a bibliotecaria marca varios livros emprestados de um
+ * aluno como devolvidos de uma vez (cada um pode ter estado fisico/observacoes
+ * proprios). Nao falha tudo se um item der erro — reporta sucesso/falhas.
+ */
+const criarLote = asyncHandler(async (req, res) => {
+  const { itens } = req.body;
+
+  const sucesso = [];
+  const falhas = [];
+
+  for (const item of itens) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const devolucao = await devolucaoService.registrar({
+        distribuicaoId: item.distribuicaoId,
+        estadoFisicoDevolucao: item.estadoFisicoDevolucao,
+        observacoes: item.observacoes,
+        perdido: item.perdido,
+        usuarioResponsavelId: req.usuario.id,
+      });
+      sucesso.push({ distribuicaoId: item.distribuicaoId, devolucaoId: devolucao.id });
+    } catch (err) {
+      falhas.push({ distribuicaoId: item.distribuicaoId, motivo: err.message || 'Falha ao registrar devolucao' });
+    }
+  }
+
+  res.status(sucesso.length ? 201 : 409).json({ totalProcessado: itens.length, sucesso, falhas });
+});
+
 const listar = asyncHandler(async (req, res) => {
   const { turmaId, alunoId, atrasada } = req.query;
 
@@ -67,4 +97,4 @@ const obter = asyncHandler(async (req, res) => {
   res.json(devolucao);
 });
 
-module.exports = { criar, listar, obter };
+module.exports = { criar, criarLote, listar, obter };

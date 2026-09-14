@@ -1,17 +1,22 @@
 const { Op } = require('sequelize');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
-const { Livro, Exemplar, sequelize } = require('../models');
+const { Livro, Exemplar, AnoSerie, sequelize } = require('../models');
 
 const CONTAGEM_VAZIA = { disponivel: 0, distribuido: 0, perdido: 0, baixado: 0 };
 
 const listar = asyncHandler(async (req, res) => {
-  const { disciplina, titulo } = req.query;
+  const { disciplina, titulo, anoSerieId } = req.query;
   const where = {};
   if (disciplina) where.disciplina = { [Op.like]: `%${disciplina}%` };
   if (titulo) where.titulo = { [Op.like]: `%${titulo}%` };
+  if (anoSerieId) where.anoSerieId = anoSerieId;
 
-  const { rows, count } = await Livro.findAndCountAll({ where, order: [['titulo', 'ASC']] });
+  const { rows, count } = await Livro.findAndCountAll({
+    where,
+    include: [{ model: AnoSerie, as: 'anoSerie' }],
+    order: [['titulo', 'ASC']],
+  });
 
   const livroIds = rows.map((livro) => livro.id);
   const contagens = livroIds.length
@@ -39,7 +44,7 @@ const listar = asyncHandler(async (req, res) => {
 });
 
 const obter = asyncHandler(async (req, res) => {
-  const livro = await Livro.findByPk(req.params.id);
+  const livro = await Livro.findByPk(req.params.id, { include: [{ model: AnoSerie, as: 'anoSerie' }] });
   if (!livro) throw ApiError.notFound('Livro nao encontrado');
 
   const contagemPorStatus = await Exemplar.findAll({
@@ -58,7 +63,7 @@ const obter = asyncHandler(async (req, res) => {
 });
 
 const criar = asyncHandler(async (req, res) => {
-  const { titulo, autor, disciplina, editora, anoEdicao, quantidadeTotal } = req.body;
+  const { titulo, autor, disciplina, editora, anoEdicao, quantidadeTotal, anoSerieId } = req.body;
   const livro = await Livro.create({
     titulo,
     autor,
@@ -66,6 +71,7 @@ const criar = asyncHandler(async (req, res) => {
     editora,
     anoEdicao,
     quantidadeTotal: quantidadeTotal || 0,
+    anoSerieId: anoSerieId || null,
   });
   res.status(201).json(livro);
 });
@@ -74,7 +80,7 @@ const atualizar = asyncHandler(async (req, res) => {
   const livro = await Livro.findByPk(req.params.id);
   if (!livro) throw ApiError.notFound('Livro nao encontrado');
 
-  const campos = ['titulo', 'autor', 'disciplina', 'editora', 'anoEdicao', 'quantidadeTotal'];
+  const campos = ['titulo', 'autor', 'disciplina', 'editora', 'anoEdicao', 'quantidadeTotal', 'anoSerieId'];
   campos.forEach((campo) => {
     if (req.body[campo] !== undefined) livro[campo] = req.body[campo];
   });

@@ -22,6 +22,21 @@ router.post(
   devolucaoController.criar
 );
 
+router.post(
+  '/lote',
+  [
+    body('itens').isArray({ min: 1 }).withMessage('itens deve ser uma lista com ao menos 1 item'),
+    body('itens.*.distribuicaoId').isInt().withMessage('distribuicaoId deve ser um numero inteiro'),
+    body('itens.*.estadoFisicoDevolucao')
+      .isIn(['novo', 'bom', 'regular', 'danificado'])
+      .withMessage('estadoFisicoDevolucao invalido'),
+    body('itens.*.observacoes').optional().isString(),
+    body('itens.*.perdido').optional().isBoolean(),
+  ],
+  validate,
+  devolucaoController.criarLote
+);
+
 router.get('/', devolucaoController.listar);
 
 router.get('/:id', param('id').isInt(), validate, devolucaoController.obter);

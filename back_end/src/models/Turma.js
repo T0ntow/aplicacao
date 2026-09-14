@@ -13,9 +13,15 @@ const Turma = sequelize.define(
       type: DataTypes.STRING(100),
       allowNull: false,
     },
-    curso: {
-      type: DataTypes.STRING(150),
+    cursoId: {
+      type: DataTypes.INTEGER,
       allowNull: false,
+      field: 'curso_id',
+    },
+    anoSerieId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: 'ano_serie_id',
     },
     anoLetivo: {
       type: DataTypes.INTEGER,

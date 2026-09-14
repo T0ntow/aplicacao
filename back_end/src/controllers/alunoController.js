@@ -1,26 +1,43 @@
 const { Op } = require('sequelize');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
-const { Aluno, Turma, Distribuicao } = require('../models');
+const { Aluno, Turma, Curso, AnoSerie, Livro, Distribuicao, Exemplar } = require('../models');
+const { uploadFoto, caminhoPublico } = require('../utils/uploads');
+
+const INCLUDE_TURMA = {
+  model: Turma,
+  as: 'turma',
+  include: [
+    { model: Curso, as: 'curso' },
+    { model: AnoSerie, as: 'anoSerie' },
+  ],
+};
+
+function serializar(aluno) {
+  const json = aluno.toJSON();
+  json.fotoUrl = caminhoPublico(json.fotoUrl);
+  return json;
+}
 
 const listar = asyncHandler(async (req, res) => {
-  const { turmaId, nome } = req.query;
+  const { turmaId, nome, matricula } = req.query;
   const where = {};
   if (turmaId) where.turmaId = turmaId;
   if (nome) where.nome = { [Op.like]: `%${nome}%` };
+  if (matricula) where.matricula = { [Op.like]: `%${matricula}%` };
 
   const { rows, count } = await Aluno.findAndCountAll({
     where,
-    include: [{ model: Turma, as: 'turma' }],
+    include: [INCLUDE_TURMA],
     order: [['nome', 'ASC']],
   });
-  res.json({ data: rows, total: count });
+  res.json({ data: rows.map(serializar), total: count });
 });
 
 const obter = asyncHandler(async (req, res) => {
-  const aluno = await Aluno.findByPk(req.params.id, { include: [{ model: Turma, as: 'turma' }] });
+  const aluno = await Aluno.findByPk(req.params.id, { include: [INCLUDE_TURMA] });
   if (!aluno) throw ApiError.notFound('Aluno nao encontrado');
-  res.json(aluno);
+  res.json(serializar(aluno));
 });
 
 const criar = asyncHandler(async (req, res) => {
@@ -30,7 +47,7 @@ const criar = asyncHandler(async (req, res) => {
   if (!turma) throw ApiError.badRequest('Turma informada nao existe');
 
   const aluno = await Aluno.create({ nome, matricula, turmaId });
-  res.status(201).json(aluno);
+  res.status(201).json(serializar(aluno));
 });
 
 const atualizar = asyncHandler(async (req, res) => {
@@ -48,7 +65,7 @@ const atualizar = asyncHandler(async (req, res) => {
   if (matricula !== undefined) aluno.matricula = matricula;
   await aluno.save();
 
-  res.json(aluno);
+  res.json(serializar(aluno));
 });
 
 const remover = asyncHandler(async (req, res) => {
@@ -66,4 +83,71 @@ const remover = asyncHandler(async (req, res) => {
   res.status(204).send();
 });
 
-module.exports = { listar, obter, criar, atualizar, remover };
+/**
+ * Lista os livros previstos para o aluno (todos os livros vinculados ao
+ * ano/serie da turma dele) com o status de cada um: 'pendente' (nunca
+ * recebeu), 'emprestado' (com um exemplar em maos agora) ou 'devolvido'
+ * (recebeu e ja devolveu, sem pendencia atual).
+ */
+const livrosPrevistos = asyncHandler(async (req, res) => {
+  const aluno = await Aluno.findByPk(req.params.id, { include: [INCLUDE_TURMA] });
+  if (!aluno) throw ApiError.notFound('Aluno nao encontrado');
+
+  if (!aluno.turma?.anoSerieId) {
+    return res.json({ data: [], total: 0 });
+  }
+
+  const livros = await Livro.findAll({
+    where: { anoSerieId: aluno.turma.anoSerieId },
+    order: [['disciplina', 'ASC'], ['titulo', 'ASC']],
+  });
+
+  const distribuicoes = await Distribuicao.findAll({
+    where: { alunoId: aluno.id },
+    include: [{ model: Exemplar, as: 'exemplar', attributes: ['id', 'livroId'] }],
+    order: [['dataDistribuicao', 'DESC']],
+  });
+
+  const data = livros.map((livro) => {
+    const relacionadas = distribuicoes.filter((d) => d.exemplar?.livroId === livro.id);
+    const emAberto = relacionadas.find((d) => d.status !== 'devolvido');
+
+    let status = 'pendente';
+    let distribuicaoId = null;
+    if (emAberto) {
+      status = 'emprestado';
+      distribuicaoId = emAberto.id;
+    } else if (relacionadas.length > 0) {
+      status = 'devolvido';
+      distribuicaoId = relacionadas[0].id;
+    }
+
+    return { livro, status, distribuicaoId };
+  });
+
+  res.json({ data, total: data.length });
+});
+
+const uploadFotoHandler = [
+  uploadFoto,
+  asyncHandler(async (req, res) => {
+    const aluno = await Aluno.findByPk(req.params.id);
+    if (!aluno) throw ApiError.notFound('Aluno nao encontrado');
+    if (!req.file) throw ApiError.badRequest('Arquivo de foto nao enviado (campo "foto")');
+
+    aluno.fotoUrl = `alunos/${req.file.filename}`;
+    await aluno.save();
+
+    res.json(serializar(aluno));
+  }),
+];
+
+module.exports = {
+  listar,
+  obter,
+  criar,
+  atualizar,
+  remover,
+  livrosPrevistos,
+  uploadFotoHandler,
+};

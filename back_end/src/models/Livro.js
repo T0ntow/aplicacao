@@ -36,6 +36,13 @@ const Livro = sequelize.define(
       defaultValue: 0,
       field: 'quantidade_total',
     },
+    anoSerieId: {
+      // Vincula o titulo a um ano/serie especifico (ex: "Historia - 1 Ano").
+      // Nulo para livros ainda nao classificados (ex: acervo legado a migrar).
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'ano_serie_id',
+    },
   },
   {
     tableName: 'livros',

@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const apiRoutes = require('./routes');
 const errorHandler = require('./middlewares/errorHandler');
 const ApiError = require('./utils/ApiError');
+const { PASTA_UPLOADS } = require('./utils/uploads');
 
 const app = express();
 
@@ -29,6 +30,18 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+// Fotos de alunos e assinaturas digitais (helmet aplica Cross-Origin-Resource-Policy
+// same-origin por padrao, o que bloquearia o front-end em outra porta de carregar
+// essas imagens; liberamos explicitamente so para esta rota estatica).
+app.use(
+  '/uploads',
+  (req, res, next) => {
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    next();
+  },
+  express.static(PASTA_UPLOADS)
+);
 
 app.use('/api', apiRoutes);
 

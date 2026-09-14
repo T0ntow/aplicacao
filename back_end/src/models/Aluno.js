@@ -23,6 +23,11 @@ const Aluno = sequelize.define(
       allowNull: false,
       field: 'turma_id',
     },
+    fotoUrl: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      field: 'foto_url',
+    },
   },
   {
     tableName: 'alunos',
