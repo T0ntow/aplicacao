@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-br"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Empréstimo — Seleção de Livros</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined">
+<style>
+:root{
+  --surface:#fbf9f8; --surface-container-lowest:#ffffff; --surface-container-low:#f6f3f2;
+  --surface-container:#f0eded; --surface-container-high:#eae8e7; --surface-container-highest:#e4e2e1;
+  --on-surface:#1b1c1c; --on-surface-variant:#414750; --outline:#727781; --outline-variant:#c1c7d1;
+  --primary:#003e6b; --on-primary:#ffffff; --primary-container:#005691; --secondary:#575f67;
+  --secondary-container:#d8e1ea; --error:#ba1a1a; --error-container:#ffdad6;
+  --success:#1e7e34; --success-bg:#e3f3e6; --warning:#b25e00; --warning-bg:#fdead1;
+  --info:#005691; --info-bg:#e3edf7;
+  --font:'Inter','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--font);background:var(--surface);color:var(--on-surface);}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:260px;flex-shrink:0;background:var(--primary);color:#fff;display:flex;flex-direction:column;}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.15);}
+.brand-badge{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0;}
+.brand-text{line-height:1.25;}
+.brand-text b{display:block;font-size:14px;}
+.brand-text span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;}
+.nav{padding:10px;display:flex;flex-direction:column;gap:2px;flex:1;}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#dce8f3;text-decoration:none;font-size:14px;font-weight:500;}
+.nav a .material-symbols-outlined{font-size:20px;}
+.nav a.active{background:rgba(255,255,255,.14);color:#fff;font-weight:700;}
+.topbar{height:64px;background:var(--surface-container-lowest);border-bottom:1px solid var(--outline-variant);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface-container);border-radius:8px;padding:8px 14px;width:320px;color:var(--on-surface-variant);font-size:14px;}
+.user-box{display:flex;align-items:center;gap:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--secondary-container);display:flex;align-items:center;justify-content:center;color:var(--primary);font-weight:700;font-size:13px;}
+.user-meta{line-height:1.2;text-align:right;}
+.user-meta b{font-size:13px;display:block;}
+.user-meta span{font-size:11px;color:var(--on-surface-variant);}
+.logout{display:flex;align-items:center;gap:4px;color:#b3261e;font-size:13px;font-weight:600;margin-left:14px;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.content{padding:24px 28px;max-width:1280px;width:100%;margin:0 auto;}
+.page-header{background:var(--surface-container);border-radius:12px;padding:22px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.page-header h1{font-size:28px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em;}
+.page-header p{margin:0;font-size:13px;color:var(--on-surface-variant);}
+.page-header-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-stroked{background:#fff;color:var(--primary);border-color:var(--primary);}
+.btn-accent{background:#f2a900;color:#1b1c1c;}
+.btn-lg{padding:16px 26px;font-size:16px;border-radius:10px;}
+.card{background:var(--surface-container-lowest);border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.06);padding:20px;margin-bottom:16px;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;}
+.chip-success{background:var(--success-bg);color:var(--success);}
+.chip-warning{background:var(--warning-bg);color:var(--warning);}
+.chip-info{background:var(--info-bg);color:var(--info);}
+.chip-neutral{background:var(--surface-container-high);color:var(--on-surface-variant);}
+.chip-error{background:var(--error-container);color:#93000a;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--on-surface-variant);background:var(--surface-container-high);padding:12px 14px;font-weight:700;}
+td{padding:13px 14px;font-size:14px;border-bottom:1px solid var(--outline-variant);}
+.field-label{font-size:12px;font-weight:700;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;display:block;}
+.input, select.input{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--outline-variant);font-size:14px;font-family:var(--font);background:#fff;color:var(--on-surface);}
+.helper{font-size:12px;color:var(--on-surface-variant);margin-top:14px;}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:middle;}
+.tag-proto{position:fixed;bottom:14px;right:16px;background:#1b1c1c;color:#fff;font-size:11px;padding:6px 12px;border-radius:999px;opacity:.65;letter-spacing:.03em;}
+</style></head><body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">IF</div>
+      <div class="brand-text"><b>IFBA Vitória da Conquista</b><span>Gestão de Livros</span></div>
+    </div>
+    <nav class="nav"><a class="nav-item" href="#"><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></a><a class="nav-item active" href="#"><span class="material-symbols-outlined">badge</span><span>Atendimento</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">menu_book</span><span>Livros</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">groups</span><span>Turmas</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">school</span><span>Alunos</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">assignment_turned_in</span><span>Distribuições</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">assignment_return</span><span>Devoluções</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">summarize</span><span>Relatórios</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">account_balance</span><span>Cursos</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">sort</span><span>Anos/Séries</span></a><a class="nav-item" href="#"><span class="material-symbols-outlined">upload_file</span><span>Importar Alunos</span></a></nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="search-box"><span class="material-symbols-outlined">search</span><span>Buscar no acervo...</span></div>
+      <div class="user-box">
+        <div class="user-meta"><b>Ana Silva</b><span>Bibliotecária</span></div>
+        <div class="avatar">AS</div>
+        <div class="logout"><span class="material-symbols-outlined">logout</span>Sair</div>
+      </div>
+    </header>
+    <div class="content">
+      
+<div class="page-header">
+  <div><h1>Empréstimo de Livros</h1><p>Ana Beatriz Souza · Matrícula 2026001</p></div>
+  <div class="page-header-actions"><a class="btn btn-stroked" href="#"><span class="material-symbols-outlined">close</span> Cancelar</a></div>
+</div>
+<h2 style="font-size:17px;">1. Selecione os livros a entregar</h2>
+
+  <div style="display:flex;align-items:center;gap:14px;padding:16px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:8px;">
+    <div style="width:26px;height:26px;border-radius:6px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;"><span class="material-symbols-outlined">check</span></div>
+    <span style="font-weight:600;font-size:15px;">Introdução à Programação</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;padding:16px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:8px;">
+    <div style="width:26px;height:26px;border-radius:6px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;"><span class="material-symbols-outlined">check</span></div>
+    <span style="font-weight:600;font-size:15px;">Língua Portuguesa Contemporânea</span>
+  </div>
+<div class="card" style="max-width:320px;margin-top:16px;">
+  <label class="field-label">Data prevista de devolução</label>
+  <input class="input" value="20/12/2026"/>
+</div>
+<div style="display:flex;justify-content:flex-end;margin-top:20px;">
+  <a class="btn btn-primary btn-lg" href="#">Avançar para assinatura <span class="material-symbols-outlined">arrow_forward</span></a>
+</div>
+
+    </div>
+  </div>
+</div>
+<div class="tag-proto">PROTÓTIPO · baseado no sistema implementado</div>
+</body></html>
