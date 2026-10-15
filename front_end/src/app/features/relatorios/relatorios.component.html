@@ -33,6 +33,23 @@
         }
       </div>
 
+      <mat-card class="surface-card grafico-card">
+        <h2 class="section-title">
+          <mat-icon>donut_large</mat-icon>
+          Empréstimos por curso
+        </h2>
+        @if (loadingGrafico()) {
+          <mat-progress-bar mode="indeterminate" />
+        } @else if (!cursoFatias().length) {
+          <p class="empty-state">Nenhuma distribuição registrada ainda.</p>
+        } @else {
+          <div class="grafico-wrapper">
+            <app-donut-chart [labels]="cursoLabels" [data]="cursoData" />
+          </div>
+          <p class="grafico-total">{{ totalEmprestimos() }} empréstimos no total</p>
+        }
+      </mat-card>
+
       @if (mostrarFiltrosDistribuicao) {
         <mat-card class="filtros-card">
           <div class="form-grid">

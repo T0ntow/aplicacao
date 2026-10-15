@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +15,7 @@ import { AtividadeRecente, DashboardResumo, Distribuicao, Turma } from '../../co
 import { NotificationService } from '../../shared/services/notification.service';
 import { downloadBlob, filenameFromContentDisposition } from '../../shared/utils/download.util';
 import { atividadeDotClass, tempoRelativo } from '../../shared/utils/atividade.util';
+import { BarChartComponent } from '../../shared/components/bar-chart/bar-chart.component';
 
 interface StatTile {
   label: string;
@@ -22,7 +23,16 @@ interface StatTile {
   icon: string;
   colorClass: string;
   link?: string;
+  contexto?: string;
 }
+
+interface LivroRanking {
+  titulo: string;
+  total: number;
+}
+
+const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MAX_LIVROS_RANKING = 5;
 
 interface TurmaStatusLinha {
   turma: Turma;
@@ -38,7 +48,7 @@ const MAX_ATIVIDADES_PAINEL = 5;
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [MatCardModule, MatIconModule, MatProgressBarModule, MatButtonModule, RouterLink],
+  imports: [MatCardModule, MatIconModule, MatProgressBarModule, MatButtonModule, RouterLink, BarChartComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -53,11 +63,19 @@ export class DashboardComponent implements OnInit {
   readonly loading = signal(true);
   readonly loadingStatusTurmas = signal(true);
   readonly loadingAtividades = signal(true);
+  readonly loadingGrafico = signal(true);
   readonly exportando = signal(false);
   readonly resumo = signal<DashboardResumo | null>(null);
   readonly tiles = signal<StatTile[]>([]);
   readonly statusTurmas = signal<TurmaStatusLinha[]>([]);
   readonly atividades = signal<AtividadeRecente[]>([]);
+
+  readonly distribuicoesPorMes = signal<number[]>(new Array(12).fill(0));
+  readonly livrosRanking = signal<LivroRanking[]>([]);
+  readonly mesesLabels = MESES_ABREV;
+  readonly anoCorrente = new Date().getFullYear();
+
+  readonly maxRanking = computed(() => Math.max(1, ...this.livrosRanking().map((l) => l.total)));
 
   readonly tempoRelativo = tempoRelativo;
   readonly atividadeIconClass = atividadeDotClass;
@@ -66,6 +84,47 @@ export class DashboardComponent implements OnInit {
     this.carregarResumo();
     this.carregarStatusDistribuicao();
     this.carregarAtividades();
+    this.carregarGraficosDistribuicoes();
+  }
+
+  /**
+   * Agrega, no cliente, as distribuições reais retornadas por DistribuicaoService.listar()
+   * em (a) contagem por mês do ano corrente, para o gráfico de barras, e
+   * (b) ranking de livros mais distribuídos, a partir de exemplar.livro.titulo.
+   * Nenhum dado fictício é usado e nenhum endpoint novo é criado.
+   */
+  carregarGraficosDistribuicoes(): void {
+    this.loadingGrafico.set(true);
+    this.distribuicaoService
+      .listar()
+      .pipe(
+        catchError(() => of({ data: [] as Distribuicao[], total: 0 })),
+        finalize(() => this.loadingGrafico.set(false))
+      )
+      .subscribe(({ data: distribuicoes }) => {
+        const contagemPorMes = new Array(12).fill(0);
+        const contagemPorLivro = new Map<string, number>();
+
+        for (const distribuicao of distribuicoes) {
+          const data = new Date(distribuicao.dataDistribuicao);
+          if (!Number.isNaN(data.getTime()) && data.getFullYear() === this.anoCorrente) {
+            contagemPorMes[data.getMonth()] += 1;
+          }
+
+          const titulo = distribuicao.exemplar?.livro?.titulo;
+          if (titulo) {
+            contagemPorLivro.set(titulo, (contagemPorLivro.get(titulo) ?? 0) + 1);
+          }
+        }
+
+        this.distribuicoesPorMes.set(contagemPorMes);
+        this.livrosRanking.set(
+          Array.from(contagemPorLivro.entries())
+            .map(([titulo, total]) => ({ titulo, total }))
+            .sort((a, b) => b.total - a.total)
+            .slice(0, MAX_LIVROS_RANKING)
+        );
+      });
   }
 
   carregarResumo(): void {
@@ -165,13 +224,52 @@ export class DashboardComponent implements OnInit {
 
   private montarTiles(resumo: DashboardResumo): StatTile[] {
     return [
-      { label: 'Total de títulos', value: resumo.totalLivros, icon: 'menu_book', colorClass: 'tile-blue', link: '/livros' },
-      { label: 'Exemplares acervo', value: resumo.totalExemplares, icon: 'inventory_2', colorClass: 'tile-indigo', link: '/livros' },
-      { label: 'Disponíveis', value: resumo.disponiveis, icon: 'check_circle', colorClass: 'tile-green', link: '/livros' },
-      { label: 'Distribuídos', value: resumo.distribuidos, icon: 'assignment_turned_in', colorClass: 'tile-blue', link: '/distribuicoes' },
-      { label: 'Atrasados', value: resumo.atrasados, icon: 'schedule', colorClass: 'tile-orange', link: '/distribuicoes' },
-      { label: 'Perdidos / danos', value: resumo.perdidos + resumo.danificados, icon: 'report_problem', colorClass: 'tile-red', link: '/devolucoes' },
-      { label: 'Turmas ativas', value: resumo.turmasAtivas, icon: 'bookmark', colorClass: 'tile-purple', link: '/turmas' }
+      {
+        label: 'Total de livros',
+        value: resumo.totalLivros,
+        icon: 'menu_book',
+        colorClass: 'stat-icon-circle--primary',
+        link: '/livros',
+        contexto: `${resumo.totalExemplares} exemplares no acervo`
+      },
+      {
+        label: 'Livros disponíveis',
+        value: resumo.disponiveis,
+        icon: 'check_circle',
+        colorClass: 'stat-icon-circle--success',
+        link: '/livros',
+        contexto: resumo.totalExemplares ? `${Math.round((resumo.disponiveis / resumo.totalExemplares) * 100)}% do total` : undefined
+      },
+      {
+        label: 'Em empréstimo',
+        value: resumo.distribuidos,
+        icon: 'assignment_turned_in',
+        colorClass: 'stat-icon-circle--info',
+        link: '/distribuicoes',
+        contexto: resumo.totalExemplares ? `${Math.round((resumo.distribuidos / resumo.totalExemplares) * 100)}% do total` : undefined
+      },
+      {
+        label: 'Em atraso',
+        value: resumo.atrasados,
+        icon: 'warning',
+        colorClass: 'stat-icon-circle--warning',
+        link: '/distribuicoes',
+        contexto: 'Requer atenção'
+      },
+      {
+        label: 'Perdidos / danificados',
+        value: resumo.perdidos + resumo.danificados,
+        icon: 'report_problem',
+        colorClass: 'stat-icon-circle--danger',
+        link: '/devolucoes'
+      },
+      {
+        label: 'Turmas ativas',
+        value: resumo.turmasAtivas,
+        icon: 'groups',
+        colorClass: 'stat-icon-circle--primary',
+        link: '/turmas'
+      }
     ];
   }
 

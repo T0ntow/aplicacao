@@ -52,6 +52,7 @@ export class LivrosListComponent implements OnInit {
   readonly loading = signal(false);
   readonly livros = signal<Livro[]>([]);
   readonly displayedColumns = [
+    'capa',
     'titulo',
     'autor',
     'disciplina',

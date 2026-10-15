@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-md);
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, 1fr);
@@ -15,8 +15,8 @@
 
 .stat-tile {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 14px;
   padding: var(--space-md) var(--space-lg);
   cursor: pointer;
   border-radius: var(--radius-lg);
@@ -28,57 +28,42 @@
   }
 }
 
-.tile-header {
+.tile-body {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.tile-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-default);
-  flex-shrink: 0;
-
-  mat-icon {
-    font-size: 22px;
-    height: 22px;
-    width: 22px;
-  }
+  flex-direction: column;
+  min-width: 0;
 }
 
 .tile-value {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 40px;
+  line-height: 36px;
   letter-spacing: -0.02em;
   color: var(--color-on-surface);
 }
 
 .tile-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
 }
 
-.tile-blue .tile-icon { background: var(--color-info-bg); color: var(--color-info); }
-.tile-indigo .tile-icon { background: var(--color-secondary-container); color: var(--color-secondary); }
-.tile-green .tile-icon { background: var(--color-success-bg); color: var(--color-success); }
-.tile-orange .tile-icon { background: var(--color-warning-bg); color: var(--color-warning); }
-.tile-red .tile-icon { background: var(--color-danger-bg); color: var(--color-danger); }
-.tile-purple .tile-icon { background: var(--color-primary-container); color: #ffffff; }
+.tile-contexto {
+  font-size: 12px;
+  color: var(--color-outline);
+  margin-top: 2px;
+}
+
+.chart-card {
+  margin-bottom: var(--space-md);
+}
 
 .dashboard-columns {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-md);
   align-items: start;
+  margin-bottom: var(--space-md);
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
@@ -93,7 +78,7 @@
 
   h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
   }
 }
@@ -104,7 +89,7 @@
   gap: 4px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-primary-container);
+  color: var(--color-primary);
   text-decoration: none;
 
   mat-icon {
@@ -118,8 +103,8 @@
   }
 }
 
-.status-card h2 {
-  margin: 0;
+.status-card {
+  margin-bottom: var(--space-md);
 }
 
 .status-table-wrapper {
@@ -145,15 +130,77 @@
   }
 }
 
+.ranking-card,
 .atividades-card {
   display: flex;
   flex-direction: column;
+  min-height: 100%;
+}
 
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
+}
+
+.ranking-posicao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ranking-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ranking-titulo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-bar-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-container-high);
+  overflow: hidden;
+}
+
+.ranking-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.ranking-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  flex-shrink: 0;
 }
 
 .atividades-list {
@@ -171,15 +218,6 @@
     gap: 12px;
     align-items: flex-start;
   }
-}
-
-.ver-historico-link {
-  display: flex;
-  width: 100%;
-  margin-top: var(--space-sm);
-  padding-top: var(--space-sm);
-  border-top: 1px solid var(--color-outline-variant);
-  justify-content: center;
 }
 
 .atividade-dot {

@@ -1,8 +1,8 @@
 <div class="page-container">
   <div class="page-header">
     <div>
-      <h1>Visão Geral</h1>
-      <p>Gestão do Acervo Didático</p>
+      <h1>Dashboard</h1>
+      <p>Visão geral da gestão dos livros didáticos</p>
     </div>
     <div class="page-header-actions">
       <button mat-stroked-button color="primary" [disabled]="exportando()" (click)="exportarAcervo()">
@@ -24,66 +24,65 @@
     <div class="tiles-grid">
       @for (tile of tiles(); track tile.label) {
         <mat-card class="stat-tile" [routerLink]="tile.link">
-          <div class="tile-header">
-            <span class="tile-label">{{ tile.label }}</span>
-            <div class="tile-icon" [class]="tile.colorClass">
-              <mat-icon>{{ tile.icon }}</mat-icon>
-            </div>
+          <div class="stat-icon-circle" [class]="tile.colorClass">
+            <mat-icon>{{ tile.icon }}</mat-icon>
           </div>
-          <span class="tile-value">{{ tile.value }}</span>
+          <div class="tile-body">
+            <span class="tile-label">{{ tile.label }}</span>
+            <span class="tile-value">{{ tile.value }}</span>
+            @if (tile.contexto) {
+              <span class="tile-contexto">{{ tile.contexto }}</span>
+            }
+          </div>
         </mat-card>
       }
     </div>
 
+    <mat-card class="surface-card chart-card">
+      <div class="card-header-row">
+        <h2>Distribuições por mês &bull; {{ anoCorrente }}</h2>
+      </div>
+      @if (loadingGrafico()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else {
+        <app-bar-chart [labels]="mesesLabels" [data]="distribuicoesPorMes()" color="#1f9d5c" />
+      }
+    </mat-card>
+
     <div class="dashboard-columns">
-      <mat-card class="surface-card status-card">
+      <mat-card class="surface-card ranking-card">
         <div class="card-header-row">
-          <h2>Status de Distribuição</h2>
-          <a routerLink="/distribuicoes" class="ver-todas-link">
-            Ver todas <mat-icon>arrow_forward</mat-icon>
-          </a>
+          <h2>Livros mais emprestados</h2>
         </div>
 
-        @if (loadingStatusTurmas()) {
+        @if (loadingGrafico()) {
           <mat-progress-bar mode="indeterminate" />
-        } @else if (!statusTurmas().length) {
-          <p class="empty-state">Nenhuma turma cadastrada ainda.</p>
+        } @else if (!livrosRanking().length) {
+          <p class="empty-state">Nenhuma distribuição registrada ainda.</p>
         } @else {
-          <div class="table-scroll-container status-table-wrapper">
-            <table class="data-table status-table">
-              <thead>
-                <tr>
-                  <th>Turma</th>
-                  <th>Progresso</th>
-                  <th>Alunos</th>
-                  <th>Livros dist.</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (linha of statusTurmas(); track linha.turma.id) {
-                  <tr>
-                    <td>{{ linha.turma.nome }}</td>
-                    <td class="progresso-cell">
-                      <mat-progress-bar mode="determinate" [value]="linha.progresso" [color]="barraCor(linha.status)" />
-                      <span>{{ linha.progresso }}% concluído</span>
-                    </td>
-                    <td>{{ linha.totalAlunos }}</td>
-                    <td>{{ linha.livrosDistribuidos }}</td>
-                    <td>
-                      <span class="status-chip" [class]="statusChipClass(linha.status)">{{ statusLabel(linha.status) }}</span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ol class="ranking-list">
+            @for (item of livrosRanking(); track item.titulo) {
+              <li>
+                <span class="ranking-posicao">{{ $index + 1 }}</span>
+                <div class="ranking-info">
+                  <span class="ranking-titulo">{{ item.titulo }}</span>
+                  <div class="ranking-bar-track">
+                    <div class="ranking-bar-fill" [style.width.%]="(item.total / maxRanking()) * 100"></div>
+                  </div>
+                </div>
+                <span class="ranking-total">{{ item.total }}</span>
+              </li>
+            }
+          </ol>
         }
       </mat-card>
 
       <mat-card class="surface-card atividades-card">
         <div class="card-header-row">
           <h2>Atividades Recentes</h2>
+          <a routerLink="/atividades" class="ver-todas-link">
+            Ver todas <mat-icon>arrow_forward</mat-icon>
+          </a>
         </div>
 
         @if (loadingAtividades()) {
@@ -109,11 +108,52 @@
             }
           </ul>
         }
-
-        <a routerLink="/atividades" class="ver-todas-link ver-historico-link">
-          Ver histórico completo <mat-icon>arrow_forward</mat-icon>
-        </a>
       </mat-card>
     </div>
+
+    <mat-card class="surface-card status-card">
+      <div class="card-header-row">
+        <h2>Status de Distribuição por Turma</h2>
+        <a routerLink="/distribuicoes" class="ver-todas-link">
+          Ver todas <mat-icon>arrow_forward</mat-icon>
+        </a>
+      </div>
+
+      @if (loadingStatusTurmas()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (!statusTurmas().length) {
+        <p class="empty-state">Nenhuma turma cadastrada ainda.</p>
+      } @else {
+        <div class="table-scroll-container status-table-wrapper">
+          <table class="data-table status-table">
+            <thead>
+              <tr>
+                <th>Turma</th>
+                <th>Progresso</th>
+                <th>Alunos</th>
+                <th>Livros dist.</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of statusTurmas(); track linha.turma.id) {
+                <tr>
+                  <td>{{ linha.turma.nome }}</td>
+                  <td class="progresso-cell">
+                    <mat-progress-bar mode="determinate" [value]="linha.progresso" [color]="barraCor(linha.status)" />
+                    <span>{{ linha.progresso }}% concluído</span>
+                  </td>
+                  <td>{{ linha.totalAlunos }}</td>
+                  <td>{{ linha.livrosDistribuidos }}</td>
+                  <td>
+                    <span class="status-chip" [class]="statusChipClass(linha.status)">{{ statusLabel(linha.status) }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </mat-card>
   }
 </div>

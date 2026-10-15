@@ -47,7 +47,17 @@
       <table mat-table [dataSource]="distribuicoes()" class="full-width data-table">
         <ng-container matColumnDef="aluno">
           <th mat-header-cell *matHeaderCellDef>Aluno</th>
-          <td mat-cell *matCellDef="let d">{{ d.aluno?.nome ?? ('#' + d.alunoId) }}</td>
+          <td mat-cell *matCellDef="let d">
+            <div class="person-cell">
+              <span class="avatar-circle avatar-circle--sm" [class]="corAvatar(d.aluno?.nome)">{{ iniciais(d.aluno?.nome) }}</span>
+              <div class="person-info">
+                <span class="person-name">{{ d.aluno?.nome ?? ('#' + d.alunoId) }}</span>
+                @if (d.aluno?.matricula) {
+                  <span class="person-meta">{{ d.aluno?.matricula }}</span>
+                }
+              </div>
+            </div>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="exemplar">
@@ -78,9 +88,15 @@
           <th mat-header-cell *matHeaderCellDef>Ações</th>
           <td mat-cell *matCellDef="let d">
             @if (isAdmin() && d.status !== 'devolvido') {
-              <button mat-icon-button color="warn" (click)="cancelar(d)" matTooltip="Cancelar distribuição">
-                <mat-icon>cancel</mat-icon>
+              <button mat-icon-button class="row-menu-button" [matMenuTriggerFor]="menuDistribuicao" matTooltip="Mais ações">
+                <mat-icon>more_vert</mat-icon>
               </button>
+              <mat-menu #menuDistribuicao="matMenu">
+                <button mat-menu-item class="row-menu-item row-menu-item--danger" (click)="cancelar(d)">
+                  <mat-icon>cancel</mat-icon>
+                  <span>Cancelar distribuição</span>
+                </button>
+              </mat-menu>
             }
           </td>
         </ng-container>

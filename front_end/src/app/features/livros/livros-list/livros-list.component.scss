@@ -58,18 +58,6 @@
   padding: 8px 16px;
 }
 
-.titulo-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.titulo-icon {
-  color: var(--color-primary-container);
-  flex-shrink: 0;
-}
-
 .titulo-nome {
   font-weight: 600;
   color: var(--color-on-surface);
@@ -85,7 +73,8 @@
   table-layout: fixed;
   min-width: 920px;
 
-  .col-titulo { width: 27%; }
+  .col-capa { width: 60px; text-align: center; }
+  .col-titulo { width: 24%; }
   .col-autor { width: 15%; }
   .col-disciplina { width: 12%; }
   .col-editora { width: 13%; }

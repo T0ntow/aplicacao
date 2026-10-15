@@ -6,16 +6,24 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { finalize } from 'rxjs';
-import { StatusDistribuicao, Turma } from '../../core/models';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { Aluno, Distribuicao, StatusDistribuicao, Turma } from '../../core/models';
 import {
   FormatoRelatorio,
   RelatorioService,
   TipoRelatorio
 } from '../../core/services/relatorio.service';
 import { TurmaService } from '../../core/services/turma.service';
+import { AlunoService } from '../../core/services/aluno.service';
+import { DistribuicaoService } from '../../core/services/distribuicao.service';
 import { NotificationService } from '../../shared/services/notification.service';
 import { downloadBlob, filenameFromContentDisposition } from '../../shared/utils/download.util';
+import { DonutChartComponent } from '../../shared/components/donut-chart/donut-chart.component';
+
+interface CursoFatia {
+  curso: string;
+  total: number;
+}
 
 interface TipoRelatorioOption {
   value: TipoRelatorio;
@@ -34,7 +42,8 @@ interface TipoRelatorioOption {
     MatFormFieldModule,
     MatIconModule,
     MatProgressBarModule,
-    MatSelectModule
+    MatSelectModule,
+    DonutChartComponent
   ],
   templateUrl: './relatorios.component.html',
   styleUrl: './relatorios.component.scss'
@@ -43,10 +52,16 @@ export class RelatoriosComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly relatorioService = inject(RelatorioService);
   private readonly turmaService = inject(TurmaService);
+  private readonly alunoService = inject(AlunoService);
+  private readonly distribuicaoService = inject(DistribuicaoService);
   private readonly notification = inject(NotificationService);
 
   readonly gerando = signal(false);
   readonly turmas = signal<Turma[]>([]);
+
+  readonly loadingGrafico = signal(true);
+  readonly cursoFatias = signal<CursoFatia[]>([]);
+  readonly totalEmprestimos = signal(0);
 
   readonly tipos: TipoRelatorioOption[] = [
     { value: 'acervo', label: 'Acervo', icon: 'menu_book', descricao: 'Relação completa de livros e exemplares.' },
@@ -70,6 +85,52 @@ export class RelatoriosComponent implements OnInit {
 
   ngOnInit(): void {
     this.turmaService.listar().subscribe((response) => this.turmas.set(response.data));
+    this.carregarDistribuicaoPorCurso();
+  }
+
+  /**
+   * Agrega, no cliente, as distribuições reais por curso: busca turmas (com curso), alunos
+   * (com turmaId) e distribuições já existentes, e conta quantas distribuições pertencem
+   * a cada curso via aluno -> turma -> curso. Nenhum dado fictício é usado e nenhum
+   * endpoint novo é criado.
+   */
+  private carregarDistribuicaoPorCurso(): void {
+    this.loadingGrafico.set(true);
+    forkJoin({
+      turmas: this.turmaService.listar().pipe(catchError(() => of({ data: [] as Turma[], total: 0 }))),
+      alunos: this.alunoService.listar().pipe(catchError(() => of({ data: [] as Aluno[], total: 0 }))),
+      distribuicoes: this.distribuicaoService.listar().pipe(catchError(() => of({ data: [] as Distribuicao[], total: 0 })))
+    })
+      .pipe(finalize(() => this.loadingGrafico.set(false)))
+      .subscribe(({ turmas, alunos, distribuicoes }) => {
+        const cursoPorTurma = new Map<number, string>();
+        turmas.data.forEach((turma) => cursoPorTurma.set(turma.id, turma.curso?.nome ?? 'Sem curso'));
+
+        const turmaPorAluno = new Map<number, number>();
+        alunos.data.forEach((aluno) => turmaPorAluno.set(aluno.id, aluno.turmaId));
+
+        const contagemPorCurso = new Map<string, number>();
+        for (const distribuicao of distribuicoes.data) {
+          const turmaId = distribuicao.aluno?.turmaId ?? turmaPorAluno.get(distribuicao.alunoId);
+          const curso = (turmaId !== undefined ? cursoPorTurma.get(turmaId) : undefined) ?? 'Outros';
+          contagemPorCurso.set(curso, (contagemPorCurso.get(curso) ?? 0) + 1);
+        }
+
+        const fatias = Array.from(contagemPorCurso.entries())
+          .map(([curso, total]) => ({ curso, total }))
+          .sort((a, b) => b.total - a.total);
+
+        this.cursoFatias.set(fatias);
+        this.totalEmprestimos.set(distribuicoes.data.length);
+      });
+  }
+
+  get cursoLabels(): string[] {
+    return this.cursoFatias().map((f) => f.curso);
+  }
+
+  get cursoData(): number[] {
+    return this.cursoFatias().map((f) => f.total);
   }
 
   get mostrarFiltrosDistribuicao(): boolean {

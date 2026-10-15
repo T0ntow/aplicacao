@@ -5,6 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,6 +19,7 @@ import { AlunoService } from '../../../core/services/aluno.service';
 import { TurmaService } from '../../../core/services/turma.service';
 import { DialogService } from '../../../shared/services/dialog.service';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { corAvatarClasse, obterIniciais } from '../../../shared/utils/avatar.util';
 
 @Component({
   selector: 'app-alunos-list',
@@ -30,6 +32,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatPaginatorModule,
     MatProgressBarModule,
     MatSelectModule,
@@ -98,6 +101,9 @@ export class AlunosListComponent implements OnInit {
   nomeTurma(turmaId: number): string {
     return this.turmas().find((t) => t.id === turmaId)?.nome ?? '—';
   }
+
+  readonly iniciais = obterIniciais;
+  readonly corAvatar = corAvatarClasse;
 
   excluir(aluno: Aluno): void {
     this.dialogService.confirmDelete(`o aluno "${aluno.nome}"`).subscribe((confirmado) => {

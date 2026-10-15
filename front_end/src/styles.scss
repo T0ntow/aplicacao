@@ -7,62 +7,78 @@ html, body {
 }
 
 :root {
-  /* ---- Design system colors (DESIGN.md) ---- */
-  --color-surface: #fbf9f8;
-  --color-surface-dim: #dcd9d9;
-  --color-surface-bright: #fbf9f8;
+  /* ---- Design system colors (paleta verde IFBA) ---- */
+  --color-surface: #f7faf8;
+  --color-surface-dim: #dde3df;
+  --color-surface-bright: #f7faf8;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f6f3f2;
-  --color-surface-container: #f0eded;
-  --color-surface-container-high: #eae8e7;
-  --color-surface-container-highest: #e4e2e1;
-  --color-on-surface: #1b1c1c;
-  --color-on-surface-variant: #414750;
-  --color-inverse-surface: #303030;
-  --color-inverse-on-surface: #f3f0f0;
-  --color-outline: #727781;
-  --color-outline-variant: #c1c7d1;
-  --color-surface-tint: #1a619d;
+  --color-surface-container-low: #f3f7f4;
+  --color-surface-container: #eef3f0;
+  --color-surface-container-high: #e7ede9;
+  --color-surface-container-highest: #dfe7e2;
+  --color-on-surface: #1a1f1c;
+  --color-on-surface-variant: #45504a;
+  --color-inverse-surface: #2b332e;
+  --color-inverse-on-surface: #eef3ef;
+  --color-outline: #747f78;
+  --color-outline-variant: #c7d1c9;
+  --color-surface-tint: #1f7a4d;
 
-  --color-primary: #003e6b;
+  /* Sidebar / marca: verde floresta escuro */
+  --color-sidebar: #0f3d2e;
+  --color-sidebar-container: #15523d;
+  --color-sidebar-active: #1f7a4d;
+  --color-sidebar-on: #ffffff;
+  --color-sidebar-on-muted: rgba(255, 255, 255, 0.7);
+
+  /* Ação / destaque: verde vibrante */
+  --color-primary: #1f9d5c;
   --color-on-primary: #ffffff;
-  --color-primary-container: #005691;
-  --color-on-primary-container: #a0cbff;
-  --color-inverse-primary: #9ecaff;
+  --color-primary-container: #176b40;
+  --color-on-primary-container: #ffffff;
+  --color-inverse-primary: #8fe3b4;
 
-  --color-secondary: #575f67;
+  --color-secondary: #4f6358;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #d8e1ea;
-  --color-on-secondary-container: #5b646b;
+  --color-secondary-container: #d7e9dc;
+  --color-on-secondary-container: #324539;
 
-  --color-tertiary: #393d40;
+  --color-tertiary: #37474a;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #505457;
-  --color-on-tertiary-container: #c5c8cb;
+  --color-tertiary-container: #4e6064;
+  --color-on-tertiary-container: #ccdade;
 
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
 
-  --color-primary-fixed: #d1e4ff;
-  --color-primary-fixed-dim: #9ecaff;
-  --color-on-primary-fixed: #001d36;
-  --color-on-primary-fixed-variant: #00497c;
+  --color-primary-fixed: #b8f0cc;
+  --color-primary-fixed-dim: #8fe3b4;
+  --color-on-primary-fixed: #002112;
+  --color-on-primary-fixed-variant: #0f5c34;
 
-  --color-background: #fbf9f8;
-  --color-on-background: #1b1c1c;
-  --color-surface-variant: #e4e2e1;
+  --color-background: #f7faf8;
+  --color-on-background: #1a1f1c;
+  --color-surface-variant: #dfe7e2;
 
   /* Semantic status colors */
-  --color-success: #1e7e34;
-  --color-success-bg: #e3f3e6;
-  --color-warning: #b25e00;
-  --color-warning-bg: #fdead1;
-  --color-danger: #ba1a1a;
-  --color-danger-bg: #ffdad6;
-  --color-info: #005691;
-  --color-info-bg: #e3edf7;
+  --color-success: #1f9d5c;
+  --color-success-bg: #e2f6ea;
+  --color-warning: #b2740a;
+  --color-warning-bg: #fdf0d6;
+  --color-danger: #c22b2b;
+  --color-danger-bg: #fbdfdf;
+  --color-info: #3d6b8a;
+  --color-info-bg: #e4edf2;
+
+  /* Paleta de avatares com iniciais (ciclo por hash do nome) */
+  --color-avatar-1: #1f9d5c;
+  --color-avatar-2: #3d6b8a;
+  --color-avatar-3: #b2740a;
+  --color-avatar-4: #7d4fb2;
+  --color-avatar-5: #c22b2b;
+  --color-avatar-6: #0f766e;
 
   /* Typography */
   --font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
@@ -77,23 +93,23 @@ html, body {
   --container-max: 1280px;
   --gutter: 20px;
 
-  /* Radius */
-  --radius-sm: 2px;
-  --radius-default: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  /* Radius (generoso, ao estilo da referência) */
+  --radius-sm: 6px;
+  --radius-default: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* Elevation */
-  --elevation-1: 0px 2px 4px rgba(0, 0, 0, 0.05);
-  --elevation-2: 0px 4px 8px rgba(0, 0, 0, 0.1);
-  --elevation-3: 0px 12px 24px rgba(0, 0, 0, 0.15);
+  /* Elevation (sombras suaves) */
+  --elevation-1: 0px 1px 3px rgba(16, 44, 32, 0.06), 0px 1px 2px rgba(16, 44, 32, 0.04);
+  --elevation-2: 0px 4px 10px rgba(16, 44, 32, 0.08);
+  --elevation-3: 0px 12px 24px rgba(16, 44, 32, 0.12);
 
   @include mat.theme((
     color: (
       theme-type: light,
-      primary: mat.$blue-palette,
+      primary: mat.$green-palette,
       tertiary: mat.$cyan-palette,
     ),
     typography: (
@@ -291,3 +307,119 @@ body {
 .status-chip--danger { background: var(--color-danger-bg); color: var(--color-danger); }
 .status-chip--info { background: var(--color-info-bg); color: var(--color-info); }
 .status-chip--neutral { background: var(--color-surface-container-high); color: var(--color-on-surface-variant); }
+
+/* Avatar circular com iniciais, usado em colunas de pessoa (alunos, usuários) */
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.avatar-circle--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.avatar-circle--1 { background: var(--color-avatar-1); }
+.avatar-circle--2 { background: var(--color-avatar-2); }
+.avatar-circle--3 { background: var(--color-avatar-3); }
+.avatar-circle--4 { background: var(--color-avatar-4); }
+.avatar-circle--5 { background: var(--color-avatar-5); }
+.avatar-circle--6 { background: var(--color-avatar-6); }
+
+/* Thumbnail estático (ícone) usado em colunas de capa/livro, já que não há upload de capa */
+.table-thumbnail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-container);
+  color: #ffffff;
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Linha com célula de pessoa (avatar + nome + legenda) usada nas tabelas */
+.person-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  .person-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .person-name {
+    font-weight: 600;
+    color: var(--color-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .person-meta {
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+/* Botão de ações em menu de 3 pontos, usado no lugar dos botões soltos nas tabelas */
+.row-menu-button {
+  color: var(--color-on-surface-variant);
+}
+
+.row-menu-item mat-icon {
+  margin-right: 8px;
+  color: var(--color-on-surface-variant);
+}
+
+.row-menu-item--danger {
+  color: var(--color-danger);
+
+  mat-icon {
+    color: var(--color-danger);
+  }
+}
+
+/* Cartão de estatística com ícone circular colorido à esquerda (dashboard) */
+.stat-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.stat-icon-circle--success { background: var(--color-success-bg); color: var(--color-success); }
+.stat-icon-circle--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.stat-icon-circle--danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.stat-icon-circle--info { background: var(--color-info-bg); color: var(--color-info); }
+.stat-icon-circle--primary { background: var(--color-primary-fixed); color: var(--color-on-primary-fixed-variant); }

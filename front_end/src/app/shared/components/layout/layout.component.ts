@@ -4,12 +4,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { corAvatarClasse, obterIniciais } from '../../utils/avatar.util';
 
 interface NavItem {
   label: string;
@@ -26,6 +28,7 @@ interface NavItem {
     MatDividerModule,
     MatIconModule,
     MatListModule,
+    MatMenuModule,
     MatSidenavModule,
     MatToolbarModule,
     MatTooltipModule,
@@ -41,6 +44,9 @@ export class LayoutComponent {
 
   readonly usuario = this.authService.usuario;
   readonly isAdmin = this.authService.isAdmin;
+
+  readonly iniciais = computed(() => obterIniciais(this.usuario()?.nome));
+  readonly avatarClasse = computed(() => corAvatarClasse(this.usuario()?.nome));
 
   private readonly isHandsetSignal = signal(false);
   readonly isHandset = this.isHandsetSignal.asReadonly();

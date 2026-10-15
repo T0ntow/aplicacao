@@ -7,11 +7,13 @@
   >
     <div class="brand">
       <div class="brand-logo">
-        <mat-icon>account_balance</mat-icon>
+        <span class="brand-logo-grid">
+          <span></span><span></span><span></span><span></span>
+        </span>
       </div>
       <div class="brand-text">
-        <span class="brand-title">IFBA Vitória da Conquista</span>
-        <span class="brand-subtitle">Gestão de Livros</span>
+        <span class="brand-title">IFBA</span>
+        <span class="brand-subtitle">Gestão de Livros Didáticos</span>
       </div>
     </div>
     <mat-nav-list class="nav-list">
@@ -28,6 +30,11 @@
         </a>
       }
     </mat-nav-list>
+
+    <button mat-button class="logout-button" (click)="logout()" aria-label="Sair do sistema">
+      <mat-icon>logout</mat-icon>
+      Sair
+    </button>
   </mat-sidenav>
 
   <mat-sidenav-content>
@@ -39,24 +46,30 @@
       }
       <div class="topbar-search">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar no acervo..." aria-label="Buscar no acervo" />
+        <input type="text" placeholder="Pesquisar livros, alunos, cursos..." aria-label="Pesquisar no acervo" />
       </div>
       <span class="spacer"></span>
+
+      <button mat-icon-button class="notification-button" matTooltip="Notificações" aria-label="Notificações">
+        <mat-icon>notifications_none</mat-icon>
+      </button>
+
       @if (usuario(); as user) {
-        <div class="user-info" matTooltip="Perfil: {{ user.perfil }}">
+        <button mat-button class="user-info" [matMenuTriggerFor]="userMenu" matTooltip="Perfil: {{ user.perfil }}">
+          <div class="user-avatar" [class]="avatarClasse()">{{ iniciais() }}</div>
           <div class="user-text">
             <span class="user-name">{{ user.nome }}</span>
-            <span class="user-role">{{ user.perfil }}</span>
+            <span class="user-role">{{ user.perfil === 'admin' ? 'Administrador' : 'Servidor' }}</span>
           </div>
-          <div class="user-avatar">
-            <mat-icon>account_circle</mat-icon>
-          </div>
-        </div>
+          <mat-icon class="user-chevron">expand_more</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sair</span>
+          </button>
+        </mat-menu>
       }
-      <button mat-button class="logout-button" (click)="logout()" aria-label="Sair do sistema">
-        <mat-icon>logout</mat-icon>
-        Sair
-      </button>
     </header>
 
     <main class="layout-content">

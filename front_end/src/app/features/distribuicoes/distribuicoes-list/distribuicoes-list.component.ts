@@ -20,6 +20,7 @@ import { DistribuicaoService } from '../../../core/services/distribuicao.service
 import { TurmaService } from '../../../core/services/turma.service';
 import { DialogService } from '../../../shared/services/dialog.service';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { corAvatarClasse, obterIniciais } from '../../../shared/utils/avatar.util';
 
 @Component({
   selector: 'app-distribuicoes-list',
@@ -64,6 +65,9 @@ export class DistribuicoesListComponent implements OnInit {
   });
 
   readonly isAdmin = this.authService.isAdmin;
+
+  readonly iniciais = obterIniciais;
+  readonly corAvatar = corAvatarClasse;
 
   ngOnInit(): void {
     this.turmaService.listar().subscribe((response) => this.turmas.set(response.data));

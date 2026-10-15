@@ -62,15 +62,19 @@
 
   <div class="table-scroll-container">
     <table mat-table [dataSource]="livrosPaginados()" class="full-width data-table">
+      <ng-container matColumnDef="capa">
+        <th mat-header-cell *matHeaderCellDef class="col-capa">Capa</th>
+        <td mat-cell *matCellDef="let livro" class="col-capa">
+          <span class="table-thumbnail">
+            <mat-icon>menu_book</mat-icon>
+          </span>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="titulo">
         <th mat-header-cell *matHeaderCellDef class="col-titulo">Título</th>
         <td mat-cell *matCellDef="let livro" class="col-titulo">
-          <div class="titulo-cell">
-            <mat-icon class="titulo-icon">menu_book</mat-icon>
-            <div>
-              <div class="titulo-nome" [matTooltip]="livro.titulo">{{ livro.titulo }}</div>
-            </div>
-          </div>
+          <div class="titulo-nome" [matTooltip]="livro.titulo">{{ livro.titulo }}</div>
         </td>
       </ng-container>
 
@@ -119,19 +123,25 @@
       <ng-container matColumnDef="acoes">
         <th mat-header-cell *matHeaderCellDef class="col-acoes">Ações</th>
         <td mat-cell *matCellDef="let livro" class="col-acoes">
-          <div class="acoes-cell">
-            <button mat-icon-button [routerLink]="['/livros', livro.id, 'exemplares']" matTooltip="Gerenciar exemplares">
+          <button mat-icon-button class="row-menu-button" [matMenuTriggerFor]="menuLivro" matTooltip="Mais ações">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menuLivro="matMenu">
+            <a mat-menu-item class="row-menu-item" [routerLink]="['/livros', livro.id, 'exemplares']">
               <mat-icon>inventory_2</mat-icon>
-            </button>
-            <button mat-icon-button [routerLink]="['/livros', livro.id, 'editar']" matTooltip="Editar">
+              <span>Gerenciar exemplares</span>
+            </a>
+            <a mat-menu-item class="row-menu-item" [routerLink]="['/livros', livro.id, 'editar']">
               <mat-icon>edit</mat-icon>
-            </button>
+              <span>Editar</span>
+            </a>
             @if (isAdmin()) {
-              <button mat-icon-button color="warn" (click)="excluir(livro)" matTooltip="Excluir">
+              <button mat-menu-item class="row-menu-item row-menu-item--danger" (click)="excluir(livro)">
                 <mat-icon>delete</mat-icon>
+                <span>Excluir</span>
               </button>
             }
-          </div>
+          </mat-menu>
         </td>
       </ng-container>
 
